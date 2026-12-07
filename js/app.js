@@ -63,7 +63,7 @@ function buildModel(D){
  // oldest invoice lot by lot number (Sheet 2.1) of the same customer; tons without a lot wait for a price
  {const fw=x=>String(x||'').trim().split(/\s+/)[0].toLowerCase(),cu={};PEND={xan:0,nan:0};
   D.cons.forEach(c=>{if(fw(c.customer))cu[c.factory+'|'+c.contract_no]=fw(c.customer)});
-  const lots={};SHIP.forEach(s=>{const c=D.cons.find(c=>c.factory===s.factory&&(s.contract_no||'').startsWith(c.contract_no));const k=c&&cu[c.factory+'|'+c.contract_no];
+  const lots={};SHIP.forEach(s=>{const m=c=>(s.contract_no||'').startsWith(c.contract_no);const c=D.cons.find(c=>c.factory===s.factory&&m(c))||D.cons.find(m); /* contract filed under the other factory (e.g. Hunan: SNK ships, contract filed as MN) */const k=c&&cu[c.factory+'|'+c.contract_no];
    if(!k||!(+s.tons>0))return;(lots[s.factory+'|'+k]=lots[s.factory+'|'+k]||[]).push({n:String(s.invoice_no||s.contract_no||''),t:+s.tons,px:(+s.amount||0)/(+s.tons)})});
   Object.values(lots).forEach(L=>L.sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true})));
   MOVES.filter(r=>r.kind==='starch'&&r.direction==='out'&&!/reprocess/i.test(r.buyer_type||'')).sort((a,b)=>a.d-b.d).forEach(r=>{
