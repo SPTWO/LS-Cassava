@@ -31,7 +31,7 @@ async function loadAll(){
  buildModel({plans,procs,prods,moves,ships,cons,costs,loans,ltx});
  try{BANK=await fetchAll('bank_txns');BANK_ERR=null}catch(e){BANK=[];BANK_ERR=e.message||String(e)}
 }
-function buildModel(D){
+function buildModel(D){window.LS_COSTS=D.costs;
  FX=(SET.fx&&+SET.fx.rate)||3242;
  M=[...Array(NM)].map((_,i)=>{const d=monthDate(i);return p2(d.getMonth()+1)+'/'+d.getFullYear()});
  const now=new Date(),ni=mi(now);NOWI=Math.max(0,Math.min(NM-1,ni));
@@ -359,7 +359,7 @@ $('#prd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 ['#pFrom','#pTo'].forEach(id=>$(id).addEventListener('change',()=>{let a=$('#pFrom').value,b=$('#pTo').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];st.p='custom';st.from=a;st.to=b;syncPrd();save();render();renderDebt();renderCash()}));
 function save(){try{localStorage.setItem('ls-view2',JSON.stringify(st))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem('ls-view2')||'null');if(s&&['all','xan','nan'].includes(s.f)){Object.assign(st,s);if(!['season','month','custom'].includes(st.p))st.p='season';document.querySelectorAll('#factorySeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===st.f))}}catch(e){}
-const views=['overview','procure','produce','sales','cost','stock','debt','cash','import'];
+const views=['overview','procure','produce','sales','cost','stock','debt','cash','fm','import'];
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'overview';views.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',route);
 
@@ -893,7 +893,7 @@ applyZoom();
 const DOMAIN=CFG.usernameDomain||'ls.local';
 function showLogin(msg){$('#app').hidden=true;$('#login').hidden=false;$('#loginMsg').textContent=msg||'';setTimeout(()=>$('#lgUser').focus(),50)}
 function buildPeriodOpts(){if(!['season','month','custom'].includes(st.p))st.p='season';syncPrd()}
-async function refreshAll(){await loadAll();buildPeriodOpts();render();renderDebt();renderCash();window.dispatchEvent(new Event('ls:data'))}
+async function refreshAll(){await loadAll();buildPeriodOpts();render();renderDebt();renderCash();window.LS_READY=true;window.dispatchEvent(new Event('ls:data'))}
 // data for the 3D factory model (js/factory3d-scene.js)
 window.LS_3D=()=>{const out={};for(const fc of ['xan','nan']){const S=STK[fc]||{},A=act[fc]||{};const sum=k=>(A[k]||[]).reduce((a,b)=>a+(b||0),0);const proc=sum('proc'),prod=sum('prod'),exp=sum('exp');
  const ds=PROC.filter(r=>r.factory===fc&&r.d).map(r=>+r.d);const last=ds.length?new Date(Math.max(...ds)):null;
@@ -913,6 +913,8 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const u=$
  const email=u.includes('@')?u:`${u}@${DOMAIN}`;const {data,error}=await sb.auth.signInWithPassword({email,password:p});$('#loginBtn').disabled=false;
  if(error){$('#loginMsg').textContent='ຊື່ຜູ້ໃຊ້ ຫຼື ລະຫັດຜ່ານ ບໍ່ຖືກຕ້ອງ';return}$('#lgPass').value='';startApp(data.session)});
 $('#logout').addEventListener('click',async()=>{await sb.auth.signOut();showLogin('ອອກຈາກລະບົບແລ້ວ')});
+// read-only bridge for js/fm.js (Financial Model tab)
+window.LS_APP={sb,mi,monthDate,toDate,isoOf,get S0(){return S0},get FX(){return FX},get SET(){return SET},get LOANS(){return LOANS},get BANK(){return BANK},get PROC(){return PROC},get PROD(){return PROD},get SHIP(){return SHIP},get CMF(){return CMF},get NOWI(){return NOWI}};
 (async()=>{const {data}=await sb.auth.getSession();if(data.session)startApp(data.session);else showLogin()})();
 
 

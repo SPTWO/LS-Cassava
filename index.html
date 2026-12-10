@@ -602,6 +602,7 @@ html.no-motion *{animation:none!important;transition:none!important}
 .tabs a[href="#stock"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z'/%3E%3Cpath d='M6 18h12'/%3E%3Cpath d='M6 14h12'/%3E%3Crect width='12' height='12' x='6' y='10'/%3E%3C/svg%3E")}
 .tabs a[href="#debt"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='3' x2='21' y1='22' y2='22'/%3E%3Cline x1='6' x2='6' y1='18' y2='11'/%3E%3Cline x1='10' x2='10' y1='18' y2='11'/%3E%3Cline x1='14' x2='14' y1='18' y2='11'/%3E%3Cline x1='18' x2='18' y1='18' y2='11'/%3E%3Cpolygon points='12 2 20 7 4 7'/%3E%3C/svg%3E")}
 .tabs a[href="#cash"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='20' height='12' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/svg%3E")}
+.tabs a[href="#fm"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='m7 15 4-4 3 3 6-6'/%3E%3Cpath d='M16 8h4v4'/%3E%3C/svg%3E")}
 .tabs a[href="#import"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' x2='12' y1='3' y2='15'/%3E%3C/svg%3E")}
 /* info note */
 main .note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--forest-2);border-style:solid;box-shadow:var(--shadow);border-radius:12px}
@@ -631,6 +632,152 @@ main .pill{border-radius:999px;font-weight:600}
 /* buttons */
 button,a,select{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- Financial Model tab (scoped) ---- */
+#v-fm .bar{height:auto;overflow:visible;background:none;border-radius:0;margin-top:0}#v-fm .chip{font-family:inherit}
+#v-fm .panel{overflow:visible}#v-fm .panel>header .bar{align-items:center}#v-fm .ttl h1{margin:0}
+#v-fm{--bg:#f4f8f3;--surface:#fff;--surface-2:#edf5eb;--line:#dbe7d8;--ink:#0f2418;--ink-2:#405a49;--ink-3:#6f877a;--s1:#1e8a45;--s1-ghost:#d3ecd6;--lime:#8cc63f;--forest:#0e4f28;--forest-2:#1b7a3d;--s2:#eb6834;--good:#11803f;--good-bg:#e3f4e9;--warn:#a86500;--warn-bg:#fdf0d8;--crit:#c02a2a;--crit-bg:#fbe4e2;--blue:#2f5fb0;--r:12px;--shadow:0 1px 2px rgb(20 35 26/.05),0 6px 20px rgb(20 35 26/.05)}
+#v-fm{box-sizing:border-box}
+
+#v-fm .wrap{max-width:1320px;margin:0 auto;padding:16px}
+#v-fm .note{background:#fff8e1;border:1px dashed #e0b84c;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#7a5a00;margin-bottom:12px}
+#v-fm .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+#v-fm .tabs a{padding:9px 14px;color:var(--ink-3);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;font-size:13.5px}
+#v-fm .tabs a.on{color:var(--forest);border-color:var(--s1);font-weight:700}
+#v-fm .panel{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px;min-width:0}
+#v-fm .panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#v-fm h2{font-size:16px;margin:0;color:var(--forest)}
+#v-fm h2 small{font-weight:500;color:var(--ink-3);font-size:12px}
+#v-fm .sub{color:var(--ink-3);font-size:12.5px}
+#v-fm .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#v-fm .seg{display:inline-flex;background:var(--surface-2);border-radius:9px;padding:3px}
+#v-fm .seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer}
+#v-fm .seg button[aria-pressed=true]{background:#fff;color:var(--forest);font-weight:700;box-shadow:0 1px 3px rgb(0 0 0/.1)}
+#v-fm .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+#v-fm .btn.pri{background:var(--forest-2);border-color:var(--forest-2);color:#fff;font-weight:600}
+#v-fm .btn.lite{background:var(--surface-2);border-color:transparent;color:var(--forest);font-weight:600}
+#v-fm .sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 2px}
+#v-fm .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+#v-fm .kpi{background:#fff;border-radius:11px;padding:11px 14px;box-shadow:var(--shadow);border-top:3px solid var(--s1)}
+#v-fm .kpi .l{font-size:12px;color:var(--ink-3)}
+#v-fm .kpi .v{font-size:22px;font-weight:800;color:var(--forest);font-variant-numeric:tabular-nums}
+#v-fm .kpi .v small{font-size:12px;font-weight:500;color:var(--ink-3)}
+#v-fm .kpi .d{font-size:11.5px;color:var(--ink-2)}
+#v-fm .kpi.bad{border-color:var(--crit)}
+#v-fm .kpi.bad .v{color:var(--crit)}
+#v-fm .kpi.ok{border-color:var(--good)}
+#v-fm .atabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#v-fm .atabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 13px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink-2)}
+#v-fm .atabs button[aria-pressed=true]{background:var(--forest-2);border-color:var(--forest-2);color:#fff}
+#v-fm .tw{overflow-x:auto}
+#v-fm table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+#v-fm th{background:var(--surface-2);color:var(--forest);font-weight:600;font-size:12px;padding:7px 9px;text-align:right;white-space:nowrap}
+#v-fm th:first-child{text-align:left}
+#v-fm td{padding:5px 9px;border-bottom:1px solid #eef3ec;text-align:right;white-space:nowrap}
+#v-fm td:first-child{text-align:left;white-space:normal;min-width:220px}
+#v-fm td .u{color:var(--ink-3);font-size:11px;margin-left:4px}
+#v-fm tr.sec td{background:#f7fbf6;font-weight:700;color:var(--forest);padding-top:9px}
+#v-fm tr.tot td{font-weight:700;border-top:1px solid var(--line)}
+#v-fm tr.key td{background:var(--good-bg);font-weight:800}
+#v-fm .neg{color:var(--crit)}
+#v-fm .pos{color:var(--good)}
+#v-fm input.c{width:92px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;text-align:right;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;background:#fff}
+#v-fm input.c:focus{outline:2px solid var(--lime);border-color:var(--s1)}
+#v-fm input.c.inh{color:#9aa9a0;background:#fafcf9;border-style:dashed}
+#v-fm input.c.act{background:#fff6c7;border-color:#e2c14a}
+#v-fm .legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);flex-wrap:wrap;margin-top:6px}
+#v-fm .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+#v-fm .grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+@media (max-width:900px){#v-fm .grid2{grid-template-columns:1fr}}
+#v-fm .sl{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+#v-fm .sl output{font-weight:700;text-align:right;color:var(--forest)}
+#v-fm input[type=range]{accent-color:var(--s1)}
+#v-fm .act-box{display:none;margin-top:10px;background:var(--surface-2);border-radius:10px;padding:10px 12px}
+#v-fm .act-box.on{display:block}
+#v-fm .chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12.5px;margin:2px;cursor:pointer}
+#v-fm .heat td{text-align:center;font-weight:600;font-size:12.5px}
+#v-fm .heat td:first-child{text-align:right;font-weight:700;background:var(--surface-2);min-width:70px}
+#v-fm svg text{font-family:inherit}
+#v-fm .flag{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;font-weight:700}
+#v-fm .flag.g{background:var(--good-bg);color:var(--good)}
+#v-fm .flag.r{background:var(--crit-bg);color:var(--crit)}
+#v-fm .flag.w{background:var(--warn-bg);color:var(--warn)}
+#v-fm td.x{cursor:pointer}
+#v-fm td.x:hover{background:#fff6d6;text-decoration:underline dotted #a86500}
+.fm-pop{position:absolute;z-index:50;width:min(380px,92vw);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(15 36 24/.18);padding:12px 14px;font-size:13px}
+.fm-pop .pt{font-weight:800;color:var(--forest);margin-right:20px}
+.fm-pop .pd{color:var(--ink-2);margin:4px 0 8px;font-size:12.5px}
+.fm-pop .pf{background:var(--surface-2);border-radius:8px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.fm-pop .ln{padding:1px 0}
+.fm-pop .ln.sum{border-top:1px solid var(--line);margin-top:3px;padding-top:4px;font-weight:700}
+.fm-pop .ln.mini{font-size:12px;color:var(--ink-2);padding-left:8px}
+.fm-pop .pc{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink-3)}
+#v-fm .hint{font-size:12px;color:var(--ink-3)}
+#v-fm tr.gr td{background:#fbfdfa}
+#v-fm tr.gr td:first-child{padding-left:22px;color:var(--ink-2);font-size:12.5px}
+#v-fm tr.gr input.c{width:70px}
+#v-fm tr.cv td{background:#f3f8f1;font-weight:600}
+#v-fm tr.cv td:first-child{color:var(--forest)}
+#v-fm .cvb{color:var(--forest);font-weight:800}
+#v-fm .capd{color:var(--warn);font-weight:800}
+#v-fm .capd::after{content:" ເຕັມກຳລັງ";font-size:10.5px;font-weight:700;background:var(--warn-bg);border-radius:8px;padding:0 5px;margin-left:4px}
+#v-fm .yb{border:1px solid var(--line);background:#fff;border-radius:7px;font:inherit;font-size:11.5px;padding:2px 8px;cursor:pointer;color:var(--forest);font-weight:700}
+#v-fm .yb.add{background:var(--forest-2);color:#fff;border-color:var(--forest-2)}
+#v-fm th.addc{background:#fff}
+#v-fm{background:#f2f6f1}
+#v-fm .wrap{max-width:1360px;padding:18px 20px 40px}
+#v-fm .note{font-size:12px;padding:6px 12px;border-style:solid;border-color:#f0dc9a}
+#v-fm .panel{border:1px solid #e2eadf;box-shadow:0 1px 2px rgb(20 35 26/.04);border-radius:14px;padding:20px 22px}
+#v-fm .panel>header{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #edf2eb}
+#v-fm h2{font-size:15.5px;letter-spacing:.1px}
+#v-fm .ttl h1{font-size:19px;margin:0;color:var(--forest)}
+#v-fm .ttl p{margin:2px 0 0;color:var(--ink-3);font-size:12.5px}
+#v-fm .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){#v-fm .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#v-fm .kpi{border-top:0;border-left:4px solid var(--s1);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgb(20 35 26/.05),0 4px 14px rgb(20 35 26/.05)}
+#v-fm .kpi .l{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+#v-fm .kpi .v{font-size:26px;line-height:1.25;margin:4px 0 2px}
+#v-fm .kpi .d{color:var(--ink-3)}
+#v-fm .kpi.bad{border-left-color:var(--crit)}
+#v-fm .kpi.ok{border-left-color:var(--good)}
+#v-fm .atabs{gap:0;border-bottom:1px solid var(--line);margin:0 0 10px}
+#v-fm .atabs button{border:0;border-bottom:2.5px solid transparent;border-radius:0;background:none;padding:9px 16px;color:var(--ink-3);font-weight:500}
+#v-fm .atabs button[aria-pressed=true]{background:none;color:var(--forest);border-bottom-color:var(--s1);font-weight:700}
+#v-fm .ikey{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--ink-3);margin:0 0 10px}
+#v-fm .ikey i{display:inline-block;width:22px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+#v-fm table.at{table-layout:auto;width:max-content;min-width:0}
+#v-fm table.at th,#v-fm table.at td{padding:4px 8px}
+#v-fm table.at th.lab,#v-fm table.at td.lab{width:260px;min-width:260px;max-width:260px;position:sticky;left:0;background:#fff;z-index:1;text-align:left;white-space:normal}
+#v-fm table.at th.lab{background:var(--surface-2)}
+#v-fm table.at th.unit,#v-fm table.at td.unit{width:118px;min-width:118px;text-align:left;color:var(--ink-3);font-size:12px;white-space:normal}
+#v-fm table.at th.yr{min-width:124px;text-align:center}
+#v-fm table.at td input.c,#v-fm tr.gr input.c{width:118px;min-width:118px}
+#v-fm table.at th.addc,#v-fm table.at td:last-child:not([colspan]){width:110px}
+#v-fm table.at td{height:36px}
+#v-fm input.c{width:100%;border:1px solid transparent;background:#f6f9f5;border-radius:7px;padding:5px 8px;transition:border-color .12s,background .12s}
+#v-fm input.c:hover{border-color:#cfdccb}
+#v-fm input.c:focus{background:#fff;outline:2px solid rgb(140 198 63/.55);border-color:var(--s1)}
+#v-fm input.c.own{color:#1f5da8;font-weight:600}
+#v-fm input.c.inh{color:#98a69e;background:transparent;border:1px dashed #dde6da}
+#v-fm input.c.act{background:#fff3c4;border-color:#e6c65a;color:#7a5a00}
+#v-fm table.at tr.sec td{background:none;border-bottom:1px solid var(--line);padding:14px 8px 6px;font-size:12.5px;letter-spacing:.2px;color:var(--forest);position:sticky;left:0}
+#v-fm tr.gr td.lab{padding-left:26px;font-size:12.5px;color:var(--ink-2)}
+#v-fm tr.gr td.lab::before{content:"↳ ";color:var(--ink-3)}
+#v-fm tr.gr td{background:#fcfdfb}
+#v-fm tr.gr input.c{width:100%}
+#v-fm tr.cv td{background:#eef7ef;font-weight:700;color:var(--forest);font-variant-numeric:tabular-nums}
+#v-fm tr.cv td.lab{background:#eef7ef}
+#v-fm tr.cv td.lab::before{content:"= ";color:var(--s1)}
+#v-fm tr.cv+tr.cv td{border-top:1px solid #e0eedf}
+#v-fm table.lt input.c{width:150px}
+#v-fm table.lt td{height:38px}
+#v-fm #tPL th,#v-fm #tCF th{position:sticky;top:0;background:#f4f8f3;color:var(--ink-2);z-index:2}
+#v-fm #tPL td:first-child,#v-fm #tCF td:first-child,#v-fm #tPL th:first-child,#v-fm #tCF th:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:240px}
+#v-fm #tPL th:first-child,#v-fm #tCF th:first-child{background:#f4f8f3;z-index:3}
+#v-fm #tPL tr.tot td,#v-fm #tCF tr.tot td{border-top:1.5px solid #cfdccb;background:#fbfdfb}
+#v-fm #tPL tr.key td,#v-fm #tCF tr.key td{background:#e6f4ea}
+#v-fm #tCF tr.sec td{background:#fff;color:var(--forest);font-size:12.5px;padding-top:14px}
+#v-fm td{border-bottom-color:#f0f4ee}
+#v-fm .legend{margin-top:10px}
 </style>
 <style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -696,6 +843,7 @@ button,a,select{cursor:pointer}
       <a href="#stock">ພາບລວມໂຮງງານ</a>
       <a href="#debt">ພັນທະໜີ້ສິນ</a>
       <a href="#cash">ກະແສເງິນສົດ</a>
+      <a href="#fm">Financial Model</a>
       <a href="#import" class="admin-only">ນຳເຂົ້າ Excel</a>
     </nav>
   </div>
@@ -1012,6 +1160,44 @@ button,a,select{cursor:pointer}
   </section>
 
   <!-- IMPORT -->
+  <section class="view" id="v-fm" hidden>
+
+
+<div class="panel"><header style="border:0;margin:0;padding:0"><div class="ttl"><h1>Financial Model</h1><div class="sub">ຄາດຄະເນ P&L, ກະແສເງິນສົດ ແລະ ໄລຍະຄືນທຶນ</div></div>
+<div class="bar"><span class="sub">Scenario:</span><div class="seg" id="fm-scn"></div>
+<button class="btn" id="fm-scnNew">＋ Scenario ໃໝ່</button><button class="btn pri admin-only" id="fm-save">ບັນທຶກ</button><span class="sub" id="fm-msg"></span></div></header>
+</div>
+
+<div class="sticky"><div class="kpis" id="fm-kpi"></div></div>
+
+<div class="panel" style="margin-top:12px"><header><h2>ສົມມຸດຕິຖານ (Assumptions)</h2>
+<div class="bar"><button class="btn lite" id="fm-actBtn">⤓ ໃຊ້ຂໍ້ມູນຕົວຈິງ ລະດູນີ້</button><button class="btn" id="fm-resetBtn">↺ ໃຊ້ຂໍ້ມູນລະດູ 2025-2026</button></div></header>
+<div class="act-box" id="fm-actBox"><b>ເລືອກເດືອນທີ່ຈະເອົາຄ່າສະເລ່ຍ:</b>
+<span id="fm-months"></span>
+<button class="btn pri" id="fm-actGo" style="margin-left:8px">ດຶງມາໃສ່ປີທຳອິດ</button> <span class="sub" id="fm-actMsg"></span>
+<div class="sub" style="margin-top:6px">ດຶງ: ລາຄາຊື້ມັນ, ລາຄາຂາຍແປ້ງ, ອັດຕາແປງ, ຕົ້ນທຶນທາງກົງຕໍ່ໂຕນ, ຕົ້ນທຶນທາງອ້ອມ (×12 ເດືອນ). <b>ປະລິມານເກັບຊື້ ຍັງໃຊ້ແຜນ.</b> ຊ່ອງທີ່ດຶງມາ ຈະເປັນສີເຫຼືອງ.</div></div>
+<div class="atabs" id="fm-atabs"></div><div class="ikey"><span><i style="background:#f6f9f5;border-color:#cfdccb"></i><b style="color:#1f5da8">ສີຟ້າ</b> = ຕົວເລກທີ່ໃສ່ເອງ</span><span><i style="border-style:dashed"></i>ສີເທົາ = ຕໍ່ຈາກປີກ່ອນ</span><span><i style="background:#fff3c4;border-color:#e6c65a"></i>ດຶງຈາກຂໍ້ມູນຕົວຈິງ</span><span><i style="background:#eef7ef"></i>ຄິດໄລ່ໃຫ້ອັດຕະໂນມັດ</span></div>
+<div class="tw"><table id="fm-tA"></table></div>
+</div>
+
+<div class="panel"><header><h2>P&L Projection <small>(ລ້ານຢວນ)</small></h2><div class="seg" id="fm-fsel"><button aria-pressed="true" data-f="all">ລວມ LS</button><button aria-pressed="false" data-f="snk">ຊະນະຄາມ</button><button aria-pressed="false" data-f="mn">ເມືອງນານ</button></div></header><div class="tw"><table id="fm-tPL"></table></div></div>
+<div class="panel"><header><h2>ກະແສເງິນສົດ ແລະ ການຄືນໜີ້ <small>(ລ້ານຢວນ)</small></h2></header><div class="tw"><table id="fm-tCF"></table></div></div>
+<div class="grid2">
+<div class="panel"><header><h2>ຍອດໜີ້ ແລະ ກຳໄລສຸດທິ ແຕ່ລະປີ <small>(ລ້ານຢວນ)</small></h2></header><div id="fm-ch"></div>
+<div class="legend"><span><i style="background:var(--s1-ghost);border:1px solid var(--s1)"></i>ກຳໄລສຸດທິ</span><span><i style="background:var(--crit)"></i>ຍອດໜີ້ + ດອກເບ້ຍຄ້າງ (ທ້າຍປີ)</span><span><i style="background:var(--blue)"></i>ເງິນສົດສະສົມ</span></div></div>
+<div class="panel"><header><h2>Sensitivity <small>(ປັບທຸກປີພ້ອມກັນ)</small></h2></header>
+<div class="sl"><span>ລາຄາຂາຍແປ້ງ</span><input type="range" min="-20" max="20" value="0" data-k="spx"><output>0%</output></div>
+<div class="sl"><span>ລາຄາຊື້ມັນຕົ້ນ</span><input type="range" min="-20" max="20" value="0" data-k="cpx"><output>0%</output></div>
+<div class="sl"><span>ປະລິມານເກັບຊື້</span><input type="range" min="-40" max="40" value="0" data-k="vol"><output>0%</output></div>
+<div class="sl"><span>ອັດຕາແປງ (ມັນ:ແປ້ງ)</span><input type="range" min="-10" max="10" value="0" data-k="ratio"><output>0%</output></div>
+<div class="sl"><span>ຕົ້ນທຶນອື່ນ (ທາງກົງ+ອ້ອມ)</span><input type="range" min="-20" max="20" value="0" data-k="oth"><output>0%</output></div>
+<div class="sub" style="margin:10px 0 4px"><b>ໄລຍະຄືນທຶນ (ປີ)</b> · ແຖວ = ລາຄາຂາຍແປ້ງ, ຖັນ = ລາຄາຊື້ມັນ</div>
+<div class="tw"><table class="heat" id="fm-heat"></table></div></div>
+</div>
+
+</div>
+
+  </section>
   <section class="view" id="v-import" hidden>
     <div class="drop" id="drop">
       <h3>ລາກໄຟລ໌ Excel ມາວາງບ່ອນນີ້</h3>
@@ -1053,6 +1239,7 @@ button,a,select{cursor:pointer}
 
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
+<script src="js/fm.js"></script>
 <script src="js/cycle.js"></script>
 <script src="js/motion.js"></script>
 <script type="module" src="js/factory3d.js"></script>
