@@ -501,6 +501,9 @@ const REP={
  cost:{lo:'ຕົ້ນທຶນ & ກຳໄລ',en:'cost-profit',d:'ງົບກຳໄລ-ຂາດທຶນ ທຽບແຜນ',pages:[
    [[{id:'kCost',plain:1}],[{t:'ກຳໄລ/ຂາດທຶນ ສຸດທິ ລາຍເດືອນ (ລ້ານ ຢວນ)',id:'chNet',w:3},{t:'ແຍກໂຮງງານ (ລ້ານ ຢວນ)',id:'tPLf',w:2}],[{t:'ຕົ້ນທຶນ ຕໍ່ ແປ້ງ 1 ໂຕນ (ຢວນ/ໂຕນ, ຊະນະຄາມ)',id:'tUnit',w:3},{t:'ຈຸດສຳຄັນ',notes:1,w:2}]],
    [[{t:'ງົບກຳໄລ-ຂາດທຶນ ແຜນ VS ຕົວຈິງ (ຢວນ)',id:'tPL'}]]]},
+ fm:{lo:'Financial Model',en:'financial-model',d:'P&L, ກະແສເງິນສົດ, DSCR, ໄລຍະຄືນທຶນ',pages:[
+   [[{id:'fm-kpi',plain:1}],[{t:'P&L Projection (ລ້ານຢວນ)',id:'fm-tPL',cols:10}],[{t:'ຍອດໜີ້ ແລະ ກຳໄລສຸດທິ ແຕ່ລະປີ (ລ້ານຢວນ)',id:'fm-ch'}]],
+   [[{t:'ກະແສເງິນສົດ ແລະ ການຄືນໜີ້ (ລ້ານຢວນ)',id:'fm-tCF',cols:10}]]]},
  debt:{lo:'ພັນທະໜີ້ສິນ',en:'debt',d:'ເງິນກູ້, ຍອດເຫຼືອ, ການເບີກ-ຊຳລະ',pages:[
    [[{id:'kDebt',plain:1}],[{t:'ເງິນກູ້ທະນາຄານ',id:'tDebt'}],[{t:'ການນຳໃຊ້ເງິນກູ້ ແລະ ຍອດໜີ້',id:'chBal',w:2},{t:'ປະຫວັດການເບີກ ແລະ ຊຳລະ',id:'tTx',w:3,rows:12}]]]},
  cash:{lo:'ກະແສເງິນສົດ',en:'cash-flow',d:'ເງິນເຂົ້າ-ອອກ, ເງິນກູ້ ແລະ ການນຳໃຊ້ເງິນ',pages:[
@@ -541,13 +544,14 @@ function cloneBlock(b){
   const n=hr.cells.length;[...c.rows].forEach(r=>{if(r.cells.length===n)ix.forEach(i=>r.cells[i]&&r.cells[i].remove())})}}
  if(src.tagName==='TABLE'&&b.rows&&c.tBodies[0]){const all=[...c.tBodies[0].rows],data=all.filter(r=>!r.classList.contains('total'));
   if(data.length>b.rows){const keep=new Set(b.last?data.slice(-b.rows):data.slice(0,b.rows));data.forEach(r=>{if(!keep.has(r))r.remove()});note=`<p class="rp-note">ສະແດງ ${b.rows} ລາຍການ${b.id==='tSup'?'ໃຫຍ່ສຸດ':'ລ່າສຸດ'} ຈາກທັງໝົດ ${data.length} · ລາຍລະອຽດຄົບຢູ່ໃນ Report Excel</p>`}}
+ if(src.tagName==='TABLE'&&b.cols){[...c.rows].forEach(r=>{if(r.cells.length===1&&r.cells[0].colSpan>1)r.cells[0].colSpan=b.cols+1;else while(r.cells.length>b.cols+1)r.deleteCell(-1)});note+=`<p class="rp-note">ສະແດງ ${b.cols} ປີທຳອິດ · ຄົບທຸກປີຢູ່ໃນ Report Excel</p>`}
  let html=c.outerHTML;
  if(src.tagName==='TABLE')html=`<div class="tbl">${html}</div>${note}`;
  if(b.leg){const lg=src.parentElement.querySelector('.legend');if(lg)html+=lg.outerHTML}
  return html}
 function inlineSvg(root){root.querySelectorAll('svg, svg *').forEach(el=>{const cs=getComputedStyle(el);['fill','stroke','stroke-width','stroke-dasharray','font-size','font-family','opacity'].forEach(p=>{const v=cs.getPropertyValue(p);if(v)el.style.setProperty(p,v)})});root.querySelectorAll('.hit').forEach(h=>h.remove())}
 function cardHTML(b){if(b.stack)return `<div class="rp-stack">${b.stack.map(cardHTML).join('')}</div>`;return b.plain?`<div class="rp-plain">${cloneBlock(b)}</div>`:`<div class="rp-card">${b.t?`<h3>${b.t}</h3>`:''}${cloneBlock(b)}</div>`}
-const REP_ORDER=['overview','procure','produce','sales','cost','debt','cash'];
+const REP_ORDER=['overview','procure','produce','sales','cost','debt','cash','fm'];
 function buildPages(type,start=0,total=null){
  const r=REP[type],stage=$('#repStage');const logo=document.querySelector('.brand img').src;const today=dfmt(new Date());
  const n=total||r.pages.length;
@@ -602,7 +606,7 @@ function makeXLSXAll(LIST=REP_ORDER){
   el.querySelectorAll('.kpi').forEach(k=>info.push([k.querySelector('.lbl')?.textContent.trim(),k.querySelector('.v')?.textContent.trim(),k.querySelector('.d')?.textContent.trim()]));
   el.querySelectorAll('.step').forEach(k=>info.push([k.querySelector('.lbl')?.textContent.trim(),k.querySelector('.big')?.textContent.trim(),k.querySelector('.sub')?.textContent.trim()]))});info.push([])});
  const ws0=XLSX.utils.aoa_to_sheet(info);ws0['!cols']=[{wch:30},{wch:22},{wch:52}];XLSX.utils.book_append_sheet(wb,ws0,'ສະຫຼຸບ');used.add('ສະຫຼຸບ');
- const SH={overview:'ພາບລວມ',procure:'ເກັບຊື້',produce:'ຜະລິດ',sales:'ສົ່ງອອກ',cost:'ຕົ້ນທຶນ',debt:'ໜີ້ສິນ',cash:'ກະແສເງິນສົດ'};const seen=new Set();
+ const SH={overview:'ພາບລວມ',procure:'ເກັບຊື້',produce:'ຜະລິດ',sales:'ສົ່ງອອກ',cost:'ຕົ້ນທຶນ',debt:'ໜີ້ສິນ',cash:'ກະແສເງິນສົດ',fm:'Financial Model'};const seen=new Set();
  LIST.forEach(t=>[...REP[t].pages.flat(2),...(REP[t].xls||[])].flatMap(b=>b.stack?b.stack:[b]).forEach(b=>{if(!b.id||!b.t||seen.has(b.id))return;const el=document.getElementById(b.id);if(!el||el.tagName!=='TABLE')return;seen.add(b.id);
   let name=(SH[t]+' · '+b.t).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31).trim();let k=2;while(used.has(name)){name=name.slice(0,28)+'_'+k++}used.add(name);
   XLSX.utils.book_append_sheet(wb,XLSX.utils.table_to_sheet(el,{raw:false}),name)}));

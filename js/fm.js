@@ -1,6 +1,7 @@
 /* Financial Model tab: annual P&L, cash flow and payback projection. Scenarios are kept in settings (fm_scenarios). */
 (()=>{
 const APP=window.LS_APP;
+if(!APP){console.warn('Financial Model: app bridge missing (reload the page)');return}
 
 const ord=(a,b)=>(b.first||0)-(a.first||0)||b.rate-a.rate;
 let Y0=2026;const MAXY=60;let NY=6;
@@ -39,7 +40,7 @@ function sysCash(){if(!APP.BANK.length)return DEF.co.cash0;const d0=APP.isoOf(AP
 let S;
 function resetOps(){S.fac={};for(const f in DEF.fac){S.fac[f]={};for(const k in DEF.fac[f])S.fac[f][k]=[DEF.fac[f][k]]}S.co={capex:[DEF.co.capex],equity:[DEF.co.equity],taxRate:[DEF.co.taxRate],sweep:[DEF.co.sweep]};S.act={}}
 function reset(){S={cash0:sysCash(),loans:sysLoans(),act:{}};resetOps()}
-reset();
+S={cash0:0,loans:[],act:{},fac:{},co:{}};resetOps(); // live data is applied in init()
 const val=(arr,y)=>{for(let i=Math.min(y,NY-1);i>=0;i--)if(arr[i]!=null&&arr[i]!=='')return +arr[i];return 0};
 let SENS={spx:0,cpx:0,vol:0,ratio:0,oth:0};
 // ----- engine -----
@@ -161,7 +162,7 @@ function calc(){
  // chart
  const all=rows.slice(0,Math.min(rows.length,30));const W=760,H=260,P=44,xs=(W-P-10)/all.length;
  const mx=Math.max(...all.map(r=>Math.max(r.debt0,r.cash,r.np,1))),mn=Math.min(0,...all.map(r=>Math.min(r.np,r.cash)));
- const yv=v=>10+(H-40)*(mx-v)/(mx-mn);let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+ const yv=v=>10+(H-40)*(mx-v)/(mx-mn);let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%">`;
  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;s+=`<line x1="${P}" x2="${W-8}" y1="${yv(v)}" y2="${yv(v)}" stroke="#e6eee4"/><text x="${P-6}" y="${yv(v)+4}" text-anchor="end" font-size="10" fill="#6f877a">${fm(v/1e6,0)}</text>`}
  all.forEach((r,i)=>{const x=P+i*xs;s+=`<rect x="${x+xs*.2}" y="${Math.min(yv(r.np),yv(0))}" width="${xs*.6}" height="${Math.abs(yv(r.np)-yv(0))}" fill="${r.np<0?'#f2b8b0':'#d3ecd6'}" stroke="${r.np<0?'#c02a2a':'#1e8a45'}" stroke-width=".6"/>`;
   if(i%Math.ceil(all.length/10)===0)s+=`<text x="${x+xs/2}" y="${H-12}" text-anchor="middle" font-size="10" fill="#6f877a">${YL(r.y).slice(2)}</text>`});
@@ -226,8 +227,10 @@ $('#fm-save').onclick=async()=>{SC[CUR]={...SC[CUR],...snap()};const m=$('#fm-ms
  const {error}=await APP.sb.from('settings').upsert({key:'fm_scenarios',value:{list:SC,cur:CUR},updated_at:new Date().toISOString()});
  m.textContent=error?'ບັນທຶກບໍ່ສຳເລັດ: '+error.message:'ບັນທຶກແລ້ວ '+new Date().toLocaleTimeString('lo-LA',{hour:'2-digit',minute:'2-digit'});if(!error)APP.SET.fm_scenarios={list:SC,cur:CUR}};
 let inited=false;
-function init(){Y0=APP.S0.getFullYear();if(inited)return;inited=true;reset();
- const sv=APP.SET.fm_scenarios;if(sv&&Array.isArray(sv.list)&&sv.list.length){SC=sv.list;load(Math.min(sv.cur||0,SC.length-1))}else{SC=defScen();load(0)}}
+function init(){if(inited)return;inited=true;
+ try{Y0=APP.S0.getFullYear();reset();
+  const sv=APP.SET.fm_scenarios;if(sv&&Array.isArray(sv.list)&&sv.list.length){SC=sv.list;load(Math.min(sv.cur||0,SC.length-1))}else{SC=defScen();load(0)}}
+ catch(err){console.error(err);inited=false;const m=$('#fm-msg');if(m)m.textContent='ໂຫຼດ Financial Model ບໍ່ສຳເລັດ: '+(err.message||err)}}
 addEventListener('ls:data',init);
 if(window.LS_READY)init(); // data may already be loaded before this script runs
 
