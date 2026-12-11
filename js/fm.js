@@ -64,7 +64,8 @@ function run(sens=SENS,maxY=MAXY){
   r.icr=r.int?E/r.int:null;
   r.req=S.loans.map((l,i)=>{const b=r.open[i];if(!b)return 0;const st=l.nw?l.y:0,left=(+l.term||1)-(y-st);return left<=1?b:b/left});r.reqT=r.req.reduce((t,v)=>t+v,0);
   r.dscr=(r.int+r.reqT)>0?(E-r.tax)/(r.int+r.reqT):null;rows.push(r);
-  if(pay==null&&r.debt<=0.5&&!loans.some(l=>l.nw&&l.amt>0&&l.y>y)){pay=y;break}}
+  if(pay==null&&r.debt<=0.5&&!loans.some(l=>l.nw&&l.amt>0&&l.y>y))pay=y;
+  if(pay!=null&&y>=Math.max(pay,9))break} // keep projecting at least 10 years
  return {rows,pay}}
 // ----- formatting -----
 const fm=(v,d=2)=>v==null||!isFinite(v)?'—':(v<0?'−':'')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -93,13 +94,14 @@ function drawA(){
   ex.map(([l,i])=>`<tr><td>${l.id}</td><td><input class="c" style="width:140px" data-p="loan.${i}.bal" value="${fi(l.bal)}"></td><td><input class="c" data-p="loan.${i}.rate" value="${fp(l.rate)}"></td><td class="sub">ມີຢູ່ແລ້ວ</td><td><input class="c own" style="width:80px" data-p="loan.${i}.term" value="${fi(l.term)}"></td><td>${rk(l)}</td><td></td></tr>`).join('')+
   `<tr class="sec"><td colspan="7">ວົງເງິນກູ້ໃໝ່ <span class="u">ເບີກຕົ້ນປີທີ່ເລືອກ · ເງິນເຂົ້າເປັນເງິນສົດ ແລະ ເພີ່ມຍອດໜີ້</span></td></tr>`+
   nw.map(([l,i])=>`<tr><td><input class="c" style="width:190px;text-align:left" data-p="loan.${i}.id" value="${l.id}"></td><td><input class="c" style="width:140px" data-p="loan.${i}.amt" value="${fi(l.amt)}"></td><td><input class="c" data-p="loan.${i}.rate" value="${fp(l.rate)}"></td><td><select class="c" style="width:110px" data-p="loan.${i}.y">${yo(l.y)}</select></td><td><input class="c own" style="width:80px" data-p="loan.${i}.term" value="${fi(l.term)}"></td><td>${rk(l)}</td><td><button class="yb" data-dl="${i}" title="ລຶບ">×</button></td></tr>`).join('')+
-  `<tr><td colspan="7"><button class="yb add" data-nl="1">+ ເພີ່ມວົງເງິນກູ້ໃໝ່</button></td></tr>`+
+  `<tr><td colspan="7"><button class="yb add" data-nl="1">+ ເພີ່ມວົງເງິນກູ້ໃໝ່</button> <button class="yb" data-rl="1">↺ ດຶງຍອດເງິນກູ້ ຈາກແຖບ ພັນທະໜີ້ສິນ</button> <span class="sub">${APP.LOANS.length} ບັນຊີ ໃນລະບົບ</span></td></tr>`+
   `<tr class="tot"><td>ລວມ ໜີ້ປັດຈຸບັນ</td><td>${N0(ex.reduce((t,[l])=>t+l.bal,0))}</td><td colspan="5"></td></tr></tbody>`;return}
  $('#fm-tA').className='at';$('#fm-tA').innerHTML=hd+'<tbody>'+b+'</tbody>';fillCV()}
 const $=s=>document.querySelector(s);
 $('#fm-atabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){AT=b.dataset.t;drawA()}};
 // add / remove a year column of assumptions (years after the last column follow it + growth %)
 $('#fm-tA').addEventListener('click',e=>{const nl=e.target.closest('[data-nl]'),dl=e.target.closest('[data-dl]');
+ if(e.target.closest('[data-rl]')){S.loans=sysLoans();S.cash0=sysCash();drawA();calc();return}
  if(nl){S.loans.push({id:'ວົງເງິນກູ້ໃໝ່ '+(S.loans.filter(l=>l.nw).length+1),nw:1,term:5,amt:0,rate:7,y:0,bal:0});drawA();calc();return}
  if(dl){S.loans.splice(+dl.dataset.dl,1);drawA();calc();return}
  const b=e.target.closest('[data-yr]');if(!b)return;
@@ -133,9 +135,9 @@ document.querySelectorAll('#v-fm .seg').forEach(g=>g.onclick=e=>{const b=e.targe
 });
 let PF='all';
 function calc(){
- const {rows,pay}=run();const r0=rows[0];const yrs=pay==null?`> ${MAXY}`:pay+1;
- const totInt=rows.reduce((t,r)=>t+r.int,0),totRep=rows.reduce((t,r)=>t+r.repay,0),avgRep=totRep/rows.length,debtAll=r0.debt0+S.loans.filter(l=>l.nw&&l.y>0).reduce((t,l)=>t+(+l.amt||0),0);
- const X=v=>v==null?'—':fm(v,2)+'x';const icrY=rows.find(r=>r.icr!=null&&r.icr>=1.5),dY=rows.find(r=>r.dscr!=null&&r.dscr>=1.2);
+ const {rows,pay}=run();const rk=pay==null?rows:rows.slice(0,pay+1);const r0=rows[0];const yrs=pay==null?`> ${MAXY}`:pay+1;
+ const totInt=rk.reduce((t,r)=>t+r.int,0),totRep=rk.reduce((t,r)=>t+r.repay,0),avgRep=totRep/rk.length,debtAll=r0.debt0+S.loans.filter(l=>l.nw&&l.y>0).reduce((t,l)=>t+(+l.amt||0),0);
+ const X=v=>v==null?'—':fm(v,2)+'x';const icrY=rk.find(r=>r.icr!=null&&r.icr>=1.5),dY=rk.find(r=>r.dscr!=null&&r.dscr>=1.2);
  $('#fm-kpi').innerHTML=[
   [pay==null?'bad':'ok','ໄລຍະຄືນທຶນ',`${yrs} <small>ປີ</small>`,pay==null?`ຍັງຄືນທຶນບໍ່ໄດ້ໃນ ${MAXY} ປີ`:`ໜີ້ທະນາຄານ + ດອກເບ້ຍຄ້າງ ໝົດໃນປີ ${YL(pay)}`],
   ['','ດອກເບ້ຍທີ່ຈ່າຍທັງໝົດ',`${fm(totInt/1e6,0)} <small>ລ້ານຢວນ</small>`,pay==null?`ໃນ ${MAXY} ປີ · ທຽບໜີ້ ${fm(debtAll/1e6,0)} ລ້ານ`:`ຈົນຄືນທຶນ · ທຽບໜີ້ ${fm(debtAll/1e6,0)} ລ້ານ`],
