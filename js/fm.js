@@ -137,12 +137,12 @@ let PF='all';
 function calc(){
  const {rows,pay}=run();const rk=pay==null?rows:rows.slice(0,pay+1);const r0=rows[0];const yrs=pay==null?`> ${MAXY}`:pay+1;
  const totInt=rk.reduce((t,r)=>t+r.int,0),totRep=rk.reduce((t,r)=>t+r.repay,0),avgRep=totRep/rk.length,debtAll=r0.debt0+S.loans.filter(l=>l.nw&&l.y>0).reduce((t,l)=>t+(+l.amt||0),0);
- const X=v=>v==null?'—':fm(v,2)+'x';const icrY=rk.find(r=>r.icr!=null&&r.icr>=1.5),dY=rk.find(r=>r.dscr!=null&&r.dscr>=1.2);
+ const X=v=>v==null?'—':fm(v,2)+'x';const avg=k=>{const v=rk.map(r=>r[k]).filter(x=>x!=null&&isFinite(x));return v.length?v.reduce((t,x)=>t+x,0)/v.length:null};const avD=avg('dscr'),avI=avg('icr'),per=pay==null?`(${MAXY} ປີ)`:`(${rk.length} ປີ ຈົນຄືນທຶນ)`;const icrY=rk.find(r=>r.icr!=null&&r.icr>=1.5),dY=rk.find(r=>r.dscr!=null&&r.dscr>=1.2);
  $('#fm-kpi').innerHTML=[
   [pay==null?'bad':'ok','ໄລຍະຄືນທຶນ',`${yrs} <small>ປີ</small>`,pay==null?`ຍັງຄືນທຶນບໍ່ໄດ້ໃນ ${MAXY} ປີ`:`ໜີ້ທະນາຄານ + ດອກເບ້ຍຄ້າງ ໝົດໃນປີ ${YL(pay)}`],
   ['','ດອກເບ້ຍທີ່ຈ່າຍທັງໝົດ',`${fm(totInt/1e6,0)} <small>ລ້ານຢວນ</small>`,pay==null?`ໃນ ${MAXY} ປີ · ທຽບໜີ້ ${fm(debtAll/1e6,0)} ລ້ານ`:`ຈົນຄືນທຶນ · ທຽບໜີ້ ${fm(debtAll/1e6,0)} ລ້ານ`],
-  [r0.dscr>=1.2?'ok':'bad','DSCR ປີ 2026-27',X(r0.dscr),`ເກນ ≥ 1.20x · ${dY?'ຮອດເກນປີ '+YL(dY.y):'ບໍ່ຮອດເກນ'}`],
-  [r0.icr>=1.5?'ok':'bad','ICR ປີ 2026-27',X(r0.icr),`ເກນ ≥ 1.50x · ${icrY?'ຮອດເກນປີ '+YL(icrY.y):'ບໍ່ຮອດເກນ'}`]].map(([c,l,v,d])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+  [avD>=1.2?'ok':'bad',`DSCR ສະເລ່ຍ ${per}`,X(avD),`ເກນ ≥ 1.20x · ປີ 2026-27: ${X(r0.dscr)} · ${dY?'ຮອດເກນປີ '+YL(dY.y):'ບໍ່ຮອດເກນ'}`],
+  [avI>=1.5?'ok':'bad',`ICR ສະເລ່ຍ ${per}`,X(avI),`ເກນ ≥ 1.50x · ປີ 2026-27: ${X(r0.icr)} · ${icrY?'ຮອດເກນປີ '+YL(icrY.y):'ບໍ່ຮອດເກນ'}`]].map(([c,l,v,d])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
  // tables: show until payback (+1) or first 15 years
  const show=pay==null?rows:rows.slice(0,pay+1); // columns run to the payback year (all years when debt is never repaid)
  const g=(r,k)=>PF==='all'?r[k]:r.f[PF][k];
