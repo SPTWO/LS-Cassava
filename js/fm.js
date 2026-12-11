@@ -36,7 +36,7 @@ function sysLoans(){if(!APP.LOANS.length)return DEF.loans.map(l=>({...l}));
   out.push({id:l.loan_no,term,bal:Math.round(cny(l.balance,l.currency)),rate:+l.rate||0});due+=cny(l.interest_due,l.currency)});
  out.push({id:'ດອກເບ້ຍຄ້າງ',term:1,bal:Math.round(due),rate:0,first:1});out.push({id:'ວົງເງິນກູ້ໃໝ່ 1',nw:1,term:5,amt:0,rate:7,y:0,bal:0});return out}
 function sysCash(){if(!APP.BANK.length)return DEF.co.cash0;const d0=APP.isoOf(APP.S0),U=(APP.SET.fx_other&&+APP.SET.fx_other.usd)||22000,T=(APP.SET.fx_other&&+APP.SET.fx_other.thb)||680;
- const fx=c=>c==='CNY'?1:c==='LAK'?1/FX:c==='USD'?U/FX:T/APP.FX;return Math.round(APP.BANK.reduce((t,r)=>t+(+r.opening||0)*fx(r.currency)+(r.date&&r.date<d0?((+r.amt_in||0)-(+r.amt_out||0))*fx(r.currency):0),0))}
+ const fx=c=>c==='CNY'?1:c==='LAK'?1/APP.FX:c==='USD'?U/APP.FX:T/APP.FX;return Math.round(APP.BANK.reduce((t,r)=>t+(+r.opening||0)*fx(r.currency)+(r.date&&r.date<d0?((+r.amt_in||0)-(+r.amt_out||0))*fx(r.currency):0),0))}
 let S;
 function resetOps(){S.fac={};for(const f in DEF.fac){S.fac[f]={};for(const k in DEF.fac[f])S.fac[f][k]=[DEF.fac[f][k]]}S.co={capex:[DEF.co.capex],equity:[DEF.co.equity],taxRate:[DEF.co.taxRate],sweep:[DEF.co.sweep]};S.act={}}
 function reset(){S={cash0:sysCash(),loans:sysLoans(),act:{}};resetOps()}
@@ -226,14 +226,15 @@ function drawScn(){$('#fm-scn').innerHTML=SC.map((s,i)=>`<button aria-pressed="$
 function load(i){CUR=i;const s=JSON.parse(JSON.stringify(SC[i]));S={...s.S,act:{}};SENS={spx:0,cpx:0,vol:0,ratio:0,oth:0,...s.SENS};NY=s.NY||6;
  document.querySelectorAll('#v-fm .sl input').forEach(r=>{r.value=SENS[r.dataset.k]||0;r.nextElementSibling.textContent=(r.value>0?'+':'')+r.value+'%'});drawScn();drawA();calc()}
 $('#fm-scn').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;SC[CUR]={...SC[CUR],...snap()};load(+b.dataset.i)};
-$('#fm-scnNew').onclick=()=>{const n=prompt('ຊື່ Scenario ໃໝ່','Scenario '+(SC.length+1));if(!n)return;SC[CUR]={...SC[CUR],...snap()};SC.push({name:n.trim().slice(0,30),...snap()});load(SC.length-1)};
-$('#fm-save').onclick=async()=>{SC[CUR]={...SC[CUR],...snap()};const m=$('#fm-msg');m.textContent='ກຳລັງບັນທຶກ …';
+$('#fm-scnNew').onclick=()=>{if(!SC.length)return;const n=prompt('ຊື່ Scenario ໃໝ່','Scenario '+(SC.length+1));if(!n)return;SC[CUR]={...SC[CUR],...snap()};SC.push({name:n.trim().slice(0,30),...snap()});load(SC.length-1)};
+$('#fm-save').onclick=async()=>{if(!SC.length||!inited){$('#fm-msg').textContent='Model ຍັງໂຫຼດບໍ່ແລ້ວ, ຍັງບັນທຶກບໍ່ໄດ້';return}SC[CUR]={...SC[CUR],...snap()};const m=$('#fm-msg');m.textContent='ກຳລັງບັນທຶກ …';
  const {error}=await APP.sb.from('settings').upsert({key:'fm_scenarios',value:{list:SC,cur:CUR},updated_at:new Date().toISOString()});
  m.textContent=error?'ບັນທຶກບໍ່ສຳເລັດ: '+error.message:'ບັນທຶກແລ້ວ '+new Date().toLocaleTimeString('lo-LA',{hour:'2-digit',minute:'2-digit'});if(!error)APP.SET.fm_scenarios={list:SC,cur:CUR}};
 let inited=false;
 function init(){if(inited)return;inited=true;
  try{Y0=APP.S0.getFullYear();reset();
-  const sv=APP.SET.fm_scenarios;if(sv&&Array.isArray(sv.list)&&sv.list.length){SC=sv.list;load(Math.min(sv.cur||0,SC.length-1))}else{SC=defScen();load(0)}}
+  const sv=APP.SET.fm_scenarios,ok=sv&&Array.isArray(sv.list)?sv.list.filter(s=>s&&s.S&&s.S.fac&&s.S.loans):[];
+  if(ok.length){SC=ok.map((s,i)=>({...s,name:s.name||(i?'Scenario '+i:'ພື້ນຖານ')}));load(Math.min(sv.cur||0,SC.length-1))}else{SC=defScen();load(0)}}
  catch(err){console.error(err);inited=false;const m=$('#fm-msg');if(m)m.textContent='ໂຫຼດ Financial Model ບໍ່ສຳເລັດ: '+(err.message||err)}}
 addEventListener('ls:data',init);
 if(window.LS_READY)init(); // data may already be loaded before this script runs
