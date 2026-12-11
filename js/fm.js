@@ -113,7 +113,7 @@ $('#fm-tA').addEventListener('input',e=>{const t=e.target;if(!t.dataset.p)return
 $('#fm-tA').addEventListener('change',()=>drawA());
 // actual data (sample numbers standing in for the system's data)
 $('#fm-actBtn').onclick=()=>{drawMonths();$('#fm-actBox').classList.toggle('on')};
-const CODE={tran:'tran',bio:'bio',packing:'pack',labor:'labor',electric:'elec',admin:'admin',benefits:'benefit',insurance:'benefit',lease:'admin',tax:'tax',maint:'maint',cons:'maint',support:'support',asset:'mcap',salary:'salL','salary-f':'salF'};
+const CODE={tran:'tran',bio:'bio',packing:'pack',labor:'labor',electric:'elec',admin:'admin',benefits:'benefit',insurance:'benefit',lease:'admin',tax:'tax',maint:'maint',/* cons = construction, project capex: not pulled into P&L */support:'support',asset:'mcap',salary:'salL','salary-f':'salF'};
 const mlab=i=>{const d=APP.monthDate(i);return String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
 function drawMonths(){const ms=[...new Set(['xan','nan'].flatMap(f=>(APP.CMF[f]||[])))].sort((a,b)=>a-b);
  $('#fm-months').innerHTML=ms.length?ms.map(i=>`<label class="chip"><input type="checkbox" value="${i}"${i<APP.NOWI?' checked':''}> ${mlab(i)}${i>=APP.NOWI?' (ຍັງບໍ່ຄົບເດືອນ)':''}</label>`).join(''):'<span class="sub">ຍັງບໍ່ມີຂໍ້ມູນຕົ້ນທຶນລາຍເດືອນ</span>'}
