@@ -419,7 +419,7 @@ P.plans=rows=>{const out=[];const blocks=[];rows.forEach((r,i)=>{const a=String(
  blocks.forEach(([fac,b],bi)=>{const end=bi+1<blocks.length?blocks[bi+1][1]:rows.length;const B=rows.slice(b,end);const g=pre=>{const r=B.find(x=>x&&String(x[0]||'').trim().startsWith(pre));return r?r.slice(1,11).map(num):Array(10).fill(0)};
   const C={proc_t:g('ຮັບຊື້ມັນຕົ້ນ'),prod_t:g('ຜະລິດແປ້ງ/ໂຕນ'),exp_t:g('ຈໍານວນສົ່ງອອກ'),rev_exp:g('ລາຍຮັບສົ່ງອອກ'),rev_pulp:g('ລາຍຮັບຈາກການຂາຍກາກມັນ'),raw:g('• ຕົ້ນທຶນມັນຕົ້ນ'),oth:g('• ຕົ້ນທຶນທາງກົງອື່ນ'),mkt:g('• ຕົ້ນທຶນການຕະຫຼາດ'),
    sal_l:g('• ເງິນເດືອນ ລາວ'),sal_f:g('• ເງິນເດືອນ ຕ່າງປະເທດ'),admin:g('• ງົບປະມານບໍລິຫານທົ່ວໄປ'),support:g('• ຊຸກຍູ້ຕ່າງໆ'),asset:g('• ຊື້ຊັບສິນປະເພດຕ່າງໆ'),interest:g('V. ລາຍຈ່າຍດອກເບ້ຍທະນາຄານ'),net:g('VII.')};
-  const m1=g('• ຄ່າສ້ອມແປງບຳລຸງຮັກສາ'),m2=g('• ຄ່າສ້ອມແປງຕຶກ'),o1=g('• ຜົນຕອບແທນ'),o2=g('• ອາກອນ'),o3=g('• ລາຍຈ່າຍສຳນັກງານໃຫຍ່');
+  const has=pre=>B.some(x=>x&&String(x[0]||'').trim().startsWith(pre));/* plans from 11/12/2026 merge both repair rows into one */const m1=g(has('• ຄ່າສ້ອມແປງບຳລຸງຮັກສາ')?'• ຄ່າສ້ອມແປງບຳລຸງຮັກສາ':'• ຄ່າສ້ອມແປງ ແລະ'),m2=g('• ຄ່າສ້ອມແປງຕຶກ'),o1=g('• ຜົນຕອບແທນ'),o2=g('• ອາກອນ'),o3=g('• ລາຍຈ່າຍສຳນັກງານໃຫຍ່');
   for(let i=0;i<10;i++){const row={season:SEASON,factory:fac,month:isoOf(monthDate(i))};Object.keys(C).forEach(k=>row[k]=C[k][i]);row.maint=m1[i]+m2[i];row.oth_i=o1[i]+o2[i]+o3[i];out.push(row)}});
  return out};
 const SHEETS=[
