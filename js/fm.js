@@ -9,10 +9,10 @@ const YL=i=>`${Y0+i}-${String((Y0+i+1)%100).padStart(2,'0')}`;
 // ----- default assumptions (LS_Projection_Model 28/08/2026) -----
 const F={snk:'ຊະນະຄາມ',mn:'ເມືອງນານ'};
 const DEF={
- fac:{snk:{area:41574,gArea:0,prod:520788,cap:40,gBuy:0,capT:1200,days:208,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:591.64,ratio:3.55,spx:2749,pulpPct:3.5,ppx:548,gPpx:0,tran:5.82,bio:24.58,pack:37.00,labor:11.60,elec:139.17,
-          admin:1699546,benefit:33812,tax:43603,maint:633700,support:157025,asset:94494,repair:1236474,hq:331415,salL:4060886,salF:1396791},
-      mn:{area:20690,gArea:0,prod:203530,cap:80.3518,gBuy:0,capT:2400,days:182,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:600.22,ratio:3.45,spx:2694,pulpPct:3.5,ppx:548,gPpx:0,tran:6.45,bio:20.62,pack:53.01,labor:10.99,elec:179.93,
-          admin:1564240,benefit:69710,tax:500924,maint:352913,support:26790,asset:644032,repair:1236474,hq:390087,salL:3228142,salF:1396791}},
+ fac:{snk:{area:41574,gArea:0,prod:520788,cap:40,gBuy:0,capT:1200,days:208,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:591.64,ratio:3.55,spx:2749,pulpPct:3.5,ppx:548,gPpx:0,tran:5.99,bio:25.32,pack:38.11,labor:11.95,elec:143.35,
+          admin:1869501,benefit:37193,tax:47963,maint:697070,support:172728,asset:103943,repair:825000,hq:364556,salL:4737700,salF:1466667},
+      mn:{area:20690,gArea:0,prod:203530,cap:80.3518,gBuy:0,capT:2400,days:182,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:600.22,ratio:3.45,spx:2694,pulpPct:3.5,ppx:548,gPpx:0,tran:6.55,bio:20.93,pack:53.8,labor:11.15,elec:182.63,
+          admin:1765357,benefit:78673,tax:565329,maint:398288,support:30234,asset:726836,repair:846429,hq:440241,salL:3919887,salF:1571429}},
  co:{capex:0,equity:0,taxRate:0,sweep:100,cash0:3124814}, // cash0 / loans are replaced by live data when available
  loans:[{id:'LD2229000164',term:1,bal:88645351,rate:9.75},{id:'LD2229000165',term:1,bal:92535472,rate:7},{id:'LD2229400223',term:1,bal:103230900,rate:7},{id:'LD2401200321',term:4,bal:15419526,rate:9.75},{id:'LD2401200325',term:4,bal:32953000,rate:7},{id:'ດອກເບ້ຍຄ້າງ',term:1,bal:17096509,rate:0,first:1},{id:'ວົງເງິນກູ້ໃໝ່ 1',nw:1,term:5,amt:0,rate:7,y:0,bal:0}]};
 // rows of the assumption table: [key, label, unit, decimals]
@@ -144,7 +144,7 @@ function calc(){
   [r0.dscr>=1.2?'ok':'bad','DSCR ປີ 2026-27',X(r0.dscr),`ເກນ ≥ 1.20x · ${dY?'ຮອດເກນປີ '+YL(dY.y):'ບໍ່ຮອດເກນ'}`],
   [r0.icr>=1.5?'ok':'bad','ICR ປີ 2026-27',X(r0.icr),`ເກນ ≥ 1.50x · ${icrY?'ຮອດເກນປີ '+YL(icrY.y):'ບໍ່ຮອດເກນ'}`]].map(([c,l,v,d])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
  // tables: show until payback (+1) or first 15 years
- const show=rows.slice(0,Math.max(10,Math.min(rows.length,pay==null?15:pay+1)));
+ const show=pay==null?rows:rows.slice(0,pay+1); // columns run to the payback year (all years when debt is never repaid)
  const g=(r,k)=>PF==='all'?r[k]:r.f[PF][k];
  const hd=`<thead><tr><th>ລາຍການ</th>${show.map(r=>`<th>${YL(r.y)}</th>`).join('')}</tr></thead>`;
  const line=(l,f,c='',k='')=>`<tr class="${c}"><td>${l}</td>${show.map(r=>{const v=f(r);return `<td class="${cls(v)} x" data-k="${k}" data-y="${r.y}">${M(v)}</td>`}).join('')}</tr>`;
@@ -162,7 +162,7 @@ function calc(){
   `<tr class="sec"><td colspan="${show.length+1}">ຄວາມສາມາດຊຳລະໜີ້</td></tr>`+line('ຕົ້ນທຶນທີ່ຕ້ອງຈ່າຍ ຕາມອາຍຸເງິນກູ້',r=>r.reqT,'','req')+`<tr><td>DSCR <span class="u">ເກນ ≥ 1.20x</span></td>${show.map(r=>`<td class="x" data-k="dscr" data-y="${r.y}">${r.dscr==null?'—':`<span class="flag ${r.dscr>=1.2?'g':r.dscr>=1?'w':'r'}">${fm(r.dscr,2)}x</span>`}</td>`).join('')}</tr>`+`<tr><td>ICR <span class="u">ເກນ ≥ 1.50x</span></td>${show.map(r=>`<td class="x" data-k="icr" data-y="${r.y}">${r.icr==null?'—':`<span class="flag ${r.icr>=1.5?'g':r.icr>=1?'w':'r'}">${fm(r.icr,2)}x</span>`}</td>`).join('')}</tr></tbody>`;
  $('#fm-tCF').innerHTML=cf;LAST=rows;fillCV();
  // chart
- const all=rows.slice(0,Math.min(rows.length,30));const W=760,H=260,P=44,xs=(W-P-10)/all.length;
+ const all=show;const W=760,H=260,P=44,xs=(W-P-10)/all.length;
  const mx=Math.max(...all.map(r=>Math.max(r.debt0,r.cash,r.np,1))),mn=Math.min(0,...all.map(r=>Math.min(r.np,r.cash)));
  const yv=v=>10+(H-40)*(mx-v)/(mx-mn);let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%">`;
  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;s+=`<line x1="${P}" x2="${W-8}" y1="${yv(v)}" y2="${yv(v)}" stroke="#e6eee4"/><text x="${P-6}" y="${yv(v)+4}" text-anchor="end" font-size="10" fill="#6f877a">${fm(v/1e6,0)}</text>`}
