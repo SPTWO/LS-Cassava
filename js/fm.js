@@ -9,9 +9,9 @@ const YL=i=>`${Y0+i}-${String((Y0+i+1)%100).padStart(2,'0')}`;
 // ----- default assumptions (LS_Projection_Model 28/08/2026) -----
 const F={snk:'ຊະນະຄາມ',mn:'ເມືອງນານ'};
 const DEF={
- fac:{snk:{area:41574,gArea:0,prod:520788,cap:35.12,gBuy:0,capT:1200,days:208,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:591.64,ratio:3.55,spx:2749,tran:5.82,bio:24.58,pack:37.00,labor:11.60,elec:139.17,
+ fac:{snk:{area:41574,gArea:0,prod:520788,cap:40,gBuy:0,capT:1200,days:208,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:591.64,ratio:3.55,spx:2749,pulpPct:3.5,ppx:548,gPpx:0,tran:5.82,bio:24.58,pack:37.00,labor:11.60,elec:139.17,
           admin:1699546,benefit:33812,tax:43603,maint:633700,support:157025,asset:94494,repair:1236474,hq:331415,salL:4060886,salF:1396791},
-      mn:{area:20690,gArea:0,prod:203530,cap:45.00,gBuy:0,capT:2400,days:182,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:600.22,ratio:3.45,spx:2694,tran:6.45,bio:20.62,pack:53.01,labor:10.99,elec:179.93,
+      mn:{area:20690,gArea:0,prod:203530,cap:80.3518,gBuy:0,capT:2400,days:182,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:600.22,ratio:3.45,spx:2694,pulpPct:3.5,ppx:548,gPpx:0,tran:6.45,bio:20.62,pack:53.01,labor:10.99,elec:179.93,
           admin:1564240,benefit:69710,tax:500924,maint:352913,support:26790,asset:644032,repair:1236474,hq:390087,salL:3228142,salF:1396791}},
  co:{capex:0,equity:0,taxRate:0,sweep:100,cash0:3124814}, // cash0 / loans are replaced by live data when available
  loans:[{id:'LD2229000164',term:1,bal:88645351,rate:9.75},{id:'LD2229000165',term:1,bal:92535472,rate:7},{id:'LD2229400223',term:1,bal:103230900,rate:7},{id:'LD2401200321',term:4,bal:15419526,rate:9.75},{id:'LD2401200325',term:4,bal:32953000,rate:7},{id:'ດອກເບ້ຍຄ້າງ',term:1,bal:17096509,rate:0,first:1},{id:'ວົງເງິນກູ້ໃໝ່ 1',nw:1,term:5,amt:0,rate:7,y:0,bal:0}]};
@@ -21,10 +21,10 @@ const FROWS=[['h','ປະລິມານເກັບຊື້'],['area','ເນ�
  ['cap','ສ່ວນແບ່ງທີ່ເກັບຊື້ໄດ້','ຂອງຜົນຜະລິດໃກ້ໂຮງງານ',2],['gBuy','ເກັບຊື້ ເພີ່ມຂຶ້ນ','ຕໍ່ປີ',1,G],['capT','ກຳລັງເກັບຊື້ສູງສຸດ ຂອງໂຮງງານ','ໂຕນມັນ/ມື້',0],['days','ວັນເຮັດວຽກ','ມື້/ປີ',0],
  ['=cass','ມັນທີ່ຄາດວ່າຈະເກັບຊື້ໄດ້','ໂຕນ'],['=starch','ແປ້ງທີ່ຄາດວ່າຈະຜະລິດໄດ້','ໂຕນ'],['=util','ທຽບກຳລັງການຜະລິດ ຂອງໂຮງງານ','%'],
  ['h','ລາຄາ ແລະ ອັດຕາແປງ'],['cpx','ລາຄາຊື້ມັນຕົ້ນ','ຢວນ/ໂຕນ',2],['gCpx','ລາຄາມັນ ເພີ່ມຂຶ້ນ','ຕໍ່ປີ',1,G],['ratio','ອັດຕາແປງ (ມັນ : ແປ້ງ 1)','ເທົ່າ',2],
- ['spx','ລາຄາຂາຍແປ້ງ','ຢວນ/ໂຕນ',0],['gSpx','ລາຄາແປ້ງ ເພີ່ມຂຶ້ນ','ຕໍ່ປີ',1,G],
+ ['spx','ລາຄາຂາຍແປ້ງ','ຢວນ/ໂຕນ',0],['gSpx','ລາຄາແປ້ງ ເພີ່ມຂຶ້ນ','ຕໍ່ປີ',1,G],['pulpPct','ກາກມັນ ຕໍ່ ມັນຕົ້ນ','%',2],['ppx','ລາຄາຂາຍກາກມັນ','ຢວນ/ໂຕນ',0],['gPpx','ລາຄາກາກມັນ ເພີ່ມຂຶ້ນ','ຕໍ່ປີ',1,G],
  ['h','ຕົ້ນທຶນທາງກົງອື່ນ'],['tran','ຂົນສົ່ງ ແລະ ແລ່ນເອກະສານ','ຢວນ/ໂຕນແປ້ງ',2],['bio','ໄບໂອແກັດ ແລະ ຖ່ານຫີນ','ຢວນ/ໂຕນແປ້ງ',2],['pack','ອຸປະກອນແພັກກິ້ງ','ຢວນ/ໂຕນແປ້ງ',2],['labor','ແຮງງານ','ຢວນ/ໂຕນແປ້ງ',2],['elec','ໄຟຟ້າ','ຢວນ/ໂຕນແປ້ງ',2],['gDc','ຕົ້ນທຶນທາງກົງ ເພີ່ມຂຶ້ນ','ຕໍ່ປີ',1,G]];
 const IROWS=[['admin','ງົບປະມານບໍລິຫານທົ່ວໄປ'],['benefit','ຜົນຕອບແທນ ອຸດໜູນພະນັກງານ'],['tax','ອາກອນປະເພດຕ່າງໆ'],['maint','ຄ່າສ້ອມແປງບຳລຸງຮັກສາ'],['support','ຊຸກຍູ້ຕ່າງໆ'],['asset','ຊື້ຊັບສິນປະເພດຕ່າງໆ'],['repair','ຄ່າສ້ອມແປງຕຶກ/ໂຮງຈັກ'],['hq','ລາຍຈ່າຍສຳນັກງານໃຫຍ່'],['salL','ເງິນເດືອນ ລາວ'],['salF','ເງິນເດືອນ ຕ່າງປະເທດ']];
-const GR={area:'gArea',prod:'gArea',cap:'gBuy',cpx:'gCpx',spx:'gSpx',tran:'gDc',bio:'gDc',pack:'gDc',labor:'gDc',elec:'gDc',admin:'gInd',benefit:'gInd',tax:'gInd',maint:'gInd',support:'gInd',asset:'gInd',repair:'gInd',hq:'gInd',salL:'gInd',salF:'gInd'};
+const GR={area:'gArea',prod:'gArea',cap:'gBuy',cpx:'gCpx',spx:'gSpx',ppx:'gPpx',tran:'gDc',bio:'gDc',pack:'gDc',labor:'gDc',elec:'gDc',admin:'gInd',benefit:'gInd',tax:'gInd',maint:'gInd',support:'gInd',asset:'gInd',repair:'gInd',hq:'gInd',salL:'gInd',salF:'gInd'};
 // value of an assumption for year y: own entry, else previous year × (1 + growth %)
 function ser(f,k,n){const a=S.fac[f][k],g=GR[k],o=[];for(let y=0;y<n;y++){const own=y<NY&&a[y]!=null&&a[y]!=='';
  o.push(own?+a[y]:y===0?0:g?o[y-1]*(1+val(S.fac[f][g],y)/100):o[y-1])}return o}
@@ -50,10 +50,10 @@ function run(sens=SENS,maxY=MAXY){
   const r={y,f:{}};let E=0;
   for(const f in S.fac){const A=k=>P[f][k][y];
    const avail=A('prod')*A('cap')/100*m('vol'),capMax=A('capT')*A('days'),cass=Math.min(avail,capMax),ratio=A('ratio')*m('ratio'),starch=cass/ratio;
-   const rev=starch*A('spx')*m('spx'),pulp=0,cassC=cass*A('cpx')*m('cpx');
+   const rev=starch*A('spx')*m('spx'),pulp=cass*A('pulpPct')/100*A('ppx'),cassC=cass*A('cpx')*m('cpx');
    const dOth=starch*['tran','bio','pack','labor','elec'].reduce((t,k)=>t+A(k),0)*m('oth');
    const ind=IROWS.reduce((t,[k])=>t+A(k),0)*m('oth');
-   const ebit=rev+pulp-cassC-dOth-ind;r.f[f]={avail,capMax,util:capMax?Math.min(100,avail/capMax*100):0,capped:avail>capMax,cass,starch,rev,pulp,cassC,dOth,ind,ebit,a:{area:A('area'),prod:A('prod'),cap:A('cap'),capT:A('capT'),days:A('days'),cass,ratio,spx:A('spx')*m('spx'),cpx:A('cpx')*m('cpx'),dpt:['tran','bio','pack','labor','elec'].reduce((t,k)=>t+A(k),0)*m('oth'),ind:IROWS.map(([k,l])=>[l,A(k)*m('oth')])}};E+=ebit}
+   const ebit=rev+pulp-cassC-dOth-ind;r.f[f]={avail,capMax,util:capMax?Math.min(100,avail/capMax*100):0,capped:avail>capMax,cass,starch,rev,pulp,cassC,dOth,ind,ebit,a:{area:A('area'),prod:A('prod'),pulpPct:A('pulpPct'),ppx:A('ppx'),cap:A('cap'),capT:A('capT'),days:A('days'),cass,ratio,spx:A('spx')*m('spx'),cpx:A('cpx')*m('cpx'),dpt:['tran','bio','pack','labor','elec'].reduce((t,k)=>t+A(k),0)*m('oth'),ind:IROWS.map(([k,l])=>[l,A(k)*m('oth')])}};E+=ebit}
   const sum=k=>Object.values(r.f).reduce((t,x)=>t+x[k],0);['cass','starch','rev','pulp','cassC','dOth','ind'].forEach(k=>r[k]=sum(k));r.ebit=E;
   r.draw=0;loans.forEach(l=>{if(l.nw&&l.y===y&&l.amt>0){l.bal+=l.amt;r.draw+=l.amt}});
   r.debt0=loans.reduce((t,l)=>t+l.bal,0);r.int=loans.reduce((t,l)=>t+l.bal*l.rate/100,0);
@@ -73,7 +73,7 @@ const M=v=>fm(v/1e6,2),N0=v=>fm(v,0);
 const cls=v=>v<0?'neg':'';
 // ----- assumption table -----
 let AT='snk';const ATABS=[['snk','ໂຮງງານ ຊະນະຄາມ'],['mn','ໂຮງງານ ເມືອງນານ'],['ind','ຕົ້ນທຶນທາງອ້ອມ (ຕໍ່ປີ)'],['loan','ເງິນກູ້ ແລະ ດອກເບ້ຍຄ້າງ'],['pol','ລົງທຶນ, ອາກອນ, ຕັດໜີ້']];
-const PCT=new Set(['gArea','cap','gBuy','gCpx','gSpx','gDc','gInd','taxRate','sweep','rate']);const fp=v=>fm(v,2)+'%';
+const PCT=new Set(['pulpPct','gPpx','gArea','cap','gBuy','gCpx','gSpx','gDc','gInd','taxRate','sweep','rate']);const fp=v=>fm(v,2)+'%';
 const fi=v=>v==null||v===''?'':(+v).toLocaleString('en-US',{maximumFractionDigits:4}); // input value with thousands separators, full precision
 function cell(arr,y,d,path){const own=arr[y]!=null&&arr[y]!=='';const [pf,pk]=path.split('.');const pc=PCT.has(pk);const v=pk==='equity'?0:S.fac[pf]&&GR[pk]?ser(pf,pk,y+1)[y]:val(arr,y);const a=S.act[path+'|'+y]?' act':'';
  return `<input class="c${own?' own':' inh'}${a}" inputmode="decimal" data-p="${path}" data-y="${y}" value="${own?(pc?fp(arr[y]):fi(arr[y])):''}" placeholder="${pc?fp(v):fm(v,d)}">`}
@@ -150,7 +150,7 @@ function calc(){
  const line=(l,f,c='',k='')=>`<tr class="${c}"><td>${l}</td>${show.map(r=>{const v=f(r);return `<td class="${cls(v)} x" data-k="${k}" data-y="${r.y}">${M(v)}</td>`}).join('')}</tr>`;
  const lineT=(l,f,d=0,u='',k='')=>`<tr><td>${l}<span class="u">${u}</span></td>${show.map(r=>`<td class="x" data-k="${k}" data-y="${r.y}">${fm(f(r),d)}</td>`).join('')}</tr>`;
  let pl=hd+'<tbody>'+lineT('ເກັບຊື້ມັນຕົ້ນ',r=>g(r,'cass'),0,'ໂຕນ','cass')+lineT('ຜະລິດແປ້ງ',r=>g(r,'starch'),0,'ໂຕນ','starch')+
-  line('ລາຍຮັບຂາຍແປ້ງ',r=>g(r,'rev'),'tot','rev')+
+  line('ລາຍຮັບຂາຍແປ້ງ',r=>g(r,'rev'),'','rev')+line('ລາຍຮັບກາກມັນ',r=>g(r,'pulp'),'','pulp')+line('ລາຍຮັບລວມ',r=>g(r,'rev')+g(r,'pulp'),'tot','revT')+
   line('ຕົ້ນທຶນມັນຕົ້ນ',r=>-g(r,'cassC'),'','cassC')+line('ຕົ້ນທຶນທາງກົງອື່ນ',r=>-g(r,'dOth'),'','dOth')+line('ກຳໄລຂັ້ນຕົ້ນ',r=>g(r,'rev')+g(r,'pulp')-g(r,'cassC')-g(r,'dOth'),'tot','gross')+
   line('ຕົ້ນທຶນທາງອ້ອມ',r=>-g(r,'ind'),'','ind')+line('ກຳໄລດຳເນີນງານ (EBIT)',r=>PF==='all'?r.ebit:r.f[PF].ebit,'tot','ebit');
  if(PF==='all')pl+=line('ດອກເບ້ຍທະນາຄານ',r=>-r.int,'','int')+line('ອາກອນກຳໄລ',r=>-r.tax,'','tax')+line('ກຳໄລສຸດທິ',r=>r.np,'key','np');
@@ -190,7 +190,9 @@ function explain(k,y){const r=LAST[y];if(!r)return null;const fs=PF==='all'?['sn
  case 'rev':return ['ລາຍຮັບຂາຍແປ້ງ','ແປ້ງທີ່ຜະລິດໄດ້ × ລາຄາຂາຍແປ້ງ (ສົມມຸດວ່າຂາຍໝົດໃນປີ)',per((a,x)=>`${t0(x.starch)} t × ${t0(a.spx)} = ${M(x.rev)} ລ້ານ`)+sumL];
  case 'cassC':return ['ຕົ້ນທຶນມັນຕົ້ນ','ມັນຕົ້ນທີ່ເກັບຊື້ × ລາຄາຊື້ມັນ',per((a,x)=>`${t0(a.cass)} t × ${t2(a.cpx)} = ${M(x.cassC)} ລ້ານ`)+sumL];
  case 'dOth':return ['ຕົ້ນທຶນທາງກົງອື່ນ','ແປ້ງ × (ຂົນສົ່ງ + ໄບໂອ/ຖ່ານຫີນ + ແພັກກິ້ງ + ແຮງງານ + ໄຟຟ້າ ຕໍ່ໂຕນ) ',per((a,x)=>`${t0(x.starch)} t × ${t2(a.dpt)} = ${M(x.dOth)} ລ້ານ`)+sumL];
- case 'gross':return ['ກຳໄລຂັ້ນຕົ້ນ','ລາຍຮັບຂາຍແປ້ງ − ຕົ້ນທຶນມັນ − ຕົ້ນທຶນທາງກົງອື່ນ',per((a,x)=>`${M(x.rev+x.pulp)} − ${M(x.cassC)} − ${M(x.dOth)} = ${M(x.rev+x.pulp-x.cassC-x.dOth)} ລ້ານ`)];
+ case 'pulp':return ['ລາຍຮັບກາກມັນ','ມັນຕົ້ນ × % ກາກມັນ × ລາຄາກາກມັນ',per((a,x)=>`${t0(a.cass)} t × ${t2(a.pulpPct)}% × ${t0(a.ppx)} = ${M(x.pulp)} ລ້ານ`)+sumL];
+ case 'revT':return ['ລາຍຮັບລວມ','ລາຍຮັບຂາຍແປ້ງ + ລາຍຮັບກາກມັນ',per((a,x)=>`${M(x.rev)} + ${M(x.pulp)} = ${M(x.rev+x.pulp)} ລ້ານ`)];
+ case 'gross':return ['ກຳໄລຂັ້ນຕົ້ນ','ລາຍຮັບລວມ − ຕົ້ນທຶນມັນ − ຕົ້ນທຶນທາງກົງອື່ນ',per((a,x)=>`${M(x.rev+x.pulp)} − ${M(x.cassC)} − ${M(x.dOth)} = ${M(x.rev+x.pulp-x.cassC-x.dOth)} ລ້ານ`)];
  case 'ind':return ['ຕົ້ນທຶນທາງອ້ອມ','ລວມ 10 ລາຍການ ໃນແຖບ "ຕົ້ນທຶນທາງອ້ອມ" ຂອງປີ '+Y+' (ຍອດຕໍ່ປີ, ລວມຊ່ວງປິດລະດູ)',fs.map(f=>`<div class="ln"><b>${F[f]}: ${M(r.f[f].ind)} ລ້ານ</b></div>`+r.f[f].a.ind.filter(([,v])=>v).sort((p,q)=>q[1]-p[1]).slice(0,4).map(([l,v])=>`<div class="ln mini">· ${l} ${M(v)}</div>`).join('')).join('')];
  case 'ebit':return ['ກຳໄລດຳເນີນງານ (EBIT)','ກຳໄລຂັ້ນຕົ້ນ − ຕົ້ນທຶນທາງອ້ອມ (ກ່ອນດອກເບ້ຍ ແລະ ອາກອນ)',per((a,x)=>`${M(x.rev+x.pulp-x.cassC-x.dOth)} − ${M(x.ind)} = ${M(x.ebit)} ລ້ານ`)];
  case 'int':return ['ດອກເບ້ຍທະນາຄານ','ຍອດໜີ້ຕົ້ນປີ × ອັດຕາດອກເບ້ຍ ຂອງແຕ່ລະບັນຊີ. ໜີ້ຫຼຸດ → ດອກເບ້ຍປີຕໍ່ໄປຫຼຸດ',S.loans.map((l,i)=>r.rates[i]?`<div class="ln">${l.id}: ${M(r.open[i])} × ${r.rates[i]}% = ${M(r.open[i]*r.rates[i]/100)}</div>`:'').join('')+`<div class="ln sum">ລວມ ${M(r.int)} ລ້ານ</div>`];
