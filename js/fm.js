@@ -10,9 +10,9 @@ const YL=i=>`${Y0+i}-${String((Y0+i+1)%100).padStart(2,'0')}`;
 const F={snk:'ຊະນະຄາມ',mn:'ເມືອງນານ'};
 const DEF={
  fac:{snk:{area:41574,gArea:0,prod:520788,cap:40,gBuy:0,capT:1200,days:208,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:591.64,ratio:3.55,spx:2749,pulpPct:3.5,ppx:548,gPpx:0,tran:5.99,bio:25.32,pack:38.11,labor:11.95,elec:143.35,
-          admin:1869501,benefit:37193,tax:47963,maint:697070,support:172728,mcap:103943,hq:364556,salL:4737700,salF:1466667},
+          admin:1869501,benefit:37193,tax:47963,maint:697070,support:172728,mcap:50339,hq:364556,salL:4737700,salF:1466667},
       mn:{area:20690,gArea:0,prod:203530,cap:80.3518,gBuy:0,capT:2400,days:182,gCpx:0,gSpx:0,gDc:0,gInd:0,cpx:600.22,ratio:3.45,spx:2694,pulpPct:3.5,ppx:548,gPpx:0,tran:6.55,bio:20.93,pack:53.8,labor:11.15,elec:182.63,
-          admin:1765357,benefit:78673,tax:565329,maint:398288,support:30234,mcap:726836,hq:440241,salL:3919887,salF:1571429}},
+          admin:1765357,benefit:78673,tax:565329,maint:398288,support:30234,mcap:44955,hq:440241,salL:3919887,salF:1571429}},
  co:{capex:7772196,/* 2026-27: construction payables still owed (SNK 4,263,792 + MN 3,508,403) */equity:0,taxRate:0,sweep:100,cash0:3124814}, // cash0 / loans are replaced by live data when available
  loans:[{id:'LD2229000164',term:1,bal:88645351,rate:9.75},{id:'LD2229000165',term:1,bal:92535472,rate:7},{id:'LD2229400223',term:1,bal:103230900,rate:7},{id:'LD2401200321',term:4,bal:15419526,rate:9.75},{id:'LD2401200325',term:4,bal:32953000,rate:7},{id:'ດອກເບ້ຍຄ້າງ',term:1,bal:17096509,rate:0,first:1},{id:'ວົງເງິນກູ້ໃໝ່ 1',nw:1,term:5,amt:0,rate:7,y:0,bal:0}]};
 // rows of the assumption table: [key, label, unit, decimals]
@@ -225,7 +225,7 @@ let SC=[],CUR=0;
 function defScen(){const b=snap();return [{name:'ພື້ນຖານ',...b},{name:'ດີ',...JSON.parse(JSON.stringify(b)),SENS:{spx:8,cpx:-5,vol:10,ratio:0,oth:0}},{name:'ຮ້າຍ',...JSON.parse(JSON.stringify(b)),SENS:{spx:-8,cpx:5,vol:-10,ratio:0,oth:0}}]}
 function drawScn(){$('#fm-scn').innerHTML=SC.map((s,i)=>`<button aria-pressed="${i===CUR}" data-i="${i}">${s.name}</button>`).join('')}
 /* scenarios saved before repair was merged into maint and asset moved to cash flow */
-function migr(){for(const f in S.fac){const o=S.fac[f];if(o.repair)delete o.repair;if(o.maint&&[1522070,1244717].includes(+o.maint[0]))o.maint[0]=DEF.fac[f].maint;if(o.asset&&!o.mcap){o.mcap=o.asset;delete o.asset}if(!o.mcap)o.mcap=[DEF.fac[f].mcap];if(!o.maint)o.maint=[DEF.fac[f].maint]}}
+function migr(){for(const f in S.fac){const o=S.fac[f];if(o.repair)delete o.repair;if(o.maint&&[1522070,1244717].includes(+o.maint[0]))o.maint[0]=DEF.fac[f].maint;if(o.asset&&!o.mcap){o.mcap=o.asset;delete o.asset}if(!o.mcap)o.mcap=[DEF.fac[f].mcap];if(o.mcap&&[103943,726836].includes(+o.mcap[0]))o.mcap[0]=DEF.fac[f].mcap;/* old-plan figure included one-off capex */if(!o.maint)o.maint=[DEF.fac[f].maint]}}
 function load(i){CUR=i;const s=JSON.parse(JSON.stringify(SC[i]));S={...s.S,act:{}};migr();SENS={spx:0,cpx:0,vol:0,ratio:0,oth:0,...s.SENS};NY=s.NY||6;
  document.querySelectorAll('#v-fm .sl input').forEach(r=>{r.value=SENS[r.dataset.k]||0;r.nextElementSibling.textContent=(r.value>0?'+':'')+r.value+'%'});drawScn();drawA();calc()}
 $('#fm-scn').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;SC[CUR]={...SC[CUR],...snap()};load(+b.dataset.i)};
