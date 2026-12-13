@@ -3,7 +3,8 @@
 const APP=window.LS_APP;
 if(!APP){console.warn('Financial Model: app bridge missing (reload the page)');return}
 
-const ord=(a,b)=>(b.first||0)-(a.first||0)||b.rate-a.rate;
+/* repayment order: the user's own order (pr) when set, else overdue interest first, then highest rate */
+const ord=(a,b)=>(a.pr!=null&&b.pr!=null?a.pr-b.pr:0)||(b.first||0)-(a.first||0)||b.rate-a.rate;
 let Y0=2026;const MAXY=300,SHOWY=60;/* project up to 300 years so long paybacks show their real length */let NY=6;
 const YL=i=>`${Y0+i}-${String((Y0+i+1)%100).padStart(2,'0')}`;
 // ----- default assumptions (LS_Projection_Model 28/08/2026) -----
@@ -92,9 +93,9 @@ function drawA(){
  else{const ex=S.loans.map((l,i)=>[l,i]).filter(([l])=>!l.nw),nw=S.loans.map((l,i)=>[l,i]).filter(([l])=>l.nw),rk=l=>[...S.loans].sort(ord).indexOf(l)+1;
   const yo=sel=>[...Array(Math.max(NY,10))].map((_,y)=>`<option value="${y}"${y===sel?' selected':''}>${YL(y)}</option>`).join('');
   $('#fm-tA').className='at lt';$('#fm-tA').innerHTML=`<thead><tr><th>ບັນຊີ</th><th>ຍອດເຫຼືອ 2026-27 / ວົງເງິນໃໝ່ (ຢວນ)</th><th>ອັດຕາດອກເບ້ຍ / ປີ</th><th>ເບີກໃນປີ</th><th>ອາຍຸທີ່ເຫຼືອ (ປີ)</th><th>ລຳດັບຕັດໜີ້</th><th></th></tr></thead><tbody>`+
-  ex.map(([l,i])=>`<tr><td>${l.id}</td><td><input class="c" style="width:140px" data-p="loan.${i}.bal" value="${fi(l.bal)}"></td><td><input class="c" data-p="loan.${i}.rate" value="${fp(l.rate)}"></td><td class="sub">ມີຢູ່ແລ້ວ</td><td><input class="c own" style="width:80px" data-p="loan.${i}.term" value="${fi(l.term)}"></td><td>${rk(l)}</td><td></td></tr>`).join('')+
+  ex.map(([l,i])=>`<tr><td>${l.id}</td><td><input class="c" style="width:140px" data-p="loan.${i}.bal" value="${fi(l.bal)}"></td><td><input class="c" data-p="loan.${i}.rate" value="${fp(l.rate)}"></td><td class="sub">ມີຢູ່ແລ້ວ</td><td><input class="c own" style="width:80px" data-p="loan.${i}.term" value="${fi(l.term)}"></td><td><input class="c own" style="width:60px;text-align:center" data-p="loan.${i}.pr" value="${rk(l)}"></td><td></td></tr>`).join('')+
   `<tr class="sec"><td colspan="7">ວົງເງິນກູ້ໃໝ່ <span class="u">ເບີກຕົ້ນປີທີ່ເລືອກ · ເງິນເຂົ້າເປັນເງິນສົດ ແລະ ເພີ່ມຍອດໜີ້</span></td></tr>`+
-  nw.map(([l,i])=>`<tr><td><input class="c" style="width:190px;text-align:left" data-p="loan.${i}.id" value="${l.id}"></td><td><input class="c" style="width:140px" data-p="loan.${i}.amt" value="${fi(l.amt)}"></td><td><input class="c" data-p="loan.${i}.rate" value="${fp(l.rate)}"></td><td><select class="c" style="width:110px" data-p="loan.${i}.y">${yo(l.y)}</select></td><td><input class="c own" style="width:80px" data-p="loan.${i}.term" value="${fi(l.term)}"></td><td>${rk(l)}</td><td><button class="yb" data-dl="${i}" title="ລຶບ">×</button></td></tr>`).join('')+
+  nw.map(([l,i])=>`<tr><td><input class="c" style="width:190px;text-align:left" data-p="loan.${i}.id" value="${l.id}"></td><td><input class="c" style="width:140px" data-p="loan.${i}.amt" value="${fi(l.amt)}"></td><td><input class="c" data-p="loan.${i}.rate" value="${fp(l.rate)}"></td><td><select class="c" style="width:110px" data-p="loan.${i}.y">${yo(l.y)}</select></td><td><input class="c own" style="width:80px" data-p="loan.${i}.term" value="${fi(l.term)}"></td><td><input class="c own" style="width:60px;text-align:center" data-p="loan.${i}.pr" value="${rk(l)}"></td><td><button class="yb" data-dl="${i}" title="ລຶບ">×</button></td></tr>`).join('')+
   `<tr><td colspan="7"><button class="yb add" data-nl="1">+ ເພີ່ມວົງເງິນກູ້ໃໝ່</button> <button class="yb" data-rl="1">↺ ດຶງຍອດເງິນກູ້ ຈາກແຖບ ພັນທະໜີ້ສິນ</button> <span class="sub">${APP.LOANS.length} ບັນຊີ ໃນລະບົບ</span></td></tr>`+
   `<tr class="tot"><td>ລວມ ໜີ້ປັດຈຸບັນ</td><td>${N0(ex.reduce((t,[l])=>t+l.bal,0))}</td><td colspan="5"></td></tr></tbody>`;return}
  $('#fm-tA').className='at';$('#fm-tA').innerHTML=hd+'<tbody>'+b+'</tbody>';fillCV()}
@@ -103,15 +104,18 @@ $('#fm-atabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){AT=b.datas
 // add / remove a year column of assumptions (years after the last column follow it + growth %)
 $('#fm-tA').addEventListener('click',e=>{const nl=e.target.closest('[data-nl]'),dl=e.target.closest('[data-dl]');
  if(e.target.closest('[data-rl]')){S.loans=sysLoans();S.cash0=sysCash();drawA();calc();return}
- if(nl){S.loans.push({id:'ວົງເງິນກູ້ໃໝ່ '+(S.loans.filter(l=>l.nw).length+1),nw:1,term:5,amt:0,rate:7,y:0,bal:0});drawA();calc();return}
- if(dl){S.loans.splice(+dl.dataset.dl,1);drawA();calc();return}
+ if(nl){S.loans.push({id:'ວົງເງິນກູ້ໃໝ່ '+(S.loans.filter(l=>l.nw).length+1),nw:1,term:5,amt:0,rate:7,y:0,bal:0});{const n=S.loans[S.loans.length-1];if(S.loans.some(l=>l.pr!=null))n.pr=S.loans.length}drawA();calc();return}
+ if(dl){S.loans.splice(+dl.dataset.dl,1);if(S.loans.some(l=>l.pr!=null))[...S.loans].sort(ord).forEach((x,k)=>x.pr=k+1);drawA();calc();return}
  const b=e.target.closest('[data-yr]');if(!b)return;
  if(+b.dataset.yr>0)NY=Math.min(NY+1,SHOWY);else if(NY>6){NY--;const cut=a=>{if(Array.isArray(a))a.length=Math.min(a.length,NY)};for(const f in S.fac)for(const k in S.fac[f])cut(S.fac[f][k]);for(const k in S.co)cut(S.co[k])}
  drawA();calc()});
 $('#fm-tA').addEventListener('input',e=>{const t=e.target;if(!t.dataset.p)return;const p=t.dataset.p.split('.'),y=+t.dataset.y,v=t.value.trim()===''?null:+t.value.replace(/[,%\s]/g,'');
+ if(p[0]==='loan'&&p[2]==='pr')return;/* order is applied on change */
  if(p[0]==='cash0')S.cash0=v||0;else if(p[0]==='loan'){const L=S.loans[+p[1]];if(p[2]==='id')L.id=t.value;else if(p[2]==='y')L.y=+t.value;else L[p[2]]=v||0}else if(p[0]==='co')S.co[p[1]][y]=(v==null&&y===0)?DEF.co[p[1]]:v;else S.fac[p[0]][p[1]][y]=(v==null&&y===0)?D0(DEF.fac[p[0]][p[1]]):v;/* blank first year = back to default, not 0 */
  delete S.act[t.dataset.p+'|'+y];t.classList.toggle('inh',v==null&&y>0);t.classList.remove('act');calc()});
-$('#fm-tA').addEventListener('change',()=>drawA());
+$('#fm-tA').addEventListener('change',e=>{const t=e.target,p=(t.dataset.p||'').split('.');
+ if(p[0]==='loan'&&p[2]==='pr'){const L=S.loans[+p[1]],o=[...S.loans].sort(ord).filter(x=>x!==L),n=Math.max(1,Math.min(o.length+1,Math.round(+t.value)||1));o.splice(n-1,0,L);o.forEach((x,k)=>x.pr=k+1);calc()}
+ drawA()});
 // actual data (sample numbers standing in for the system's data)
 $('#fm-actBtn').onclick=()=>{drawMonths();$('#fm-actBox').classList.toggle('on')};
 const CODE={tran:'tran',bio:'bio',packing:'pack',labor:'labor',electric:'elec',admin:'admin',benefits:'benefit',insurance:'benefit',lease:'admin',tax:'tax',maint:'maint',/* cons = construction, project capex: not pulled into P&L */support:'support',asset:'mcap',salary:'salL','salary-f':'salF'};
@@ -203,7 +207,7 @@ function explain(k,y){const r=LAST[y];if(!r)return null;const fs=PF==='all'?['sn
  case 'capex':return ['ລົງທຶນ (Capex)','ເອົາຈາກ Assumption "ການລົງທຶນ" ຂອງປີ '+Y+' (ສະເພາະປີທີ່ໃສ່). ຈ່າຍຈາກກຳໄລກ່ອນ ເງິນທີ່ເຫຼືອຈຶ່ງເອົາໄປຕັດໜີ້',lns([`${M(r.capex)} ລ້ານ`])];
  case 'mcap':{return ['ລົງທຶນປົກກະຕິ (ຊື້ຊັບສິນ)','ຊື້ອຸປະກອນນ້ອຍໆ ທີ່ໃຊ້ໄດ້ຫຼາຍປີ ແລະ ຕ້ອງຊື້ທຸກປີ ເຊັ່ນ ໄອທີ, ຫ້ອງທົດລອງ, ໄຟຟ້າ-ນ້ຳປະປາ, Software. ບໍ່ຫຼຸດກຳໄລ ແຕ່ຫຼຸດເງິນສົດ. ແກ້ຕົວເລກໄດ້ທີ່ Assumption → ຕົ້ນທຶນທາງອ້ອມ',lns(Object.keys(r.f).map(f=>`${F[f]}: ${fm(r.f[f].mcap,0)} ຢວນ`).concat([`ລວມ ${fm(r.mcap,0)} ຢວນ`]))+`<div class="ln mini">ເງິນທີ່ເຫຼືອໄປຕັດໜີ້ = ກຳໄລສຸດທິ ${M(r.np)} − ລົງທຶນປົກກະຕິ ${M(r.mcap)} − Capex ${M(r.capex)} = ${M(Math.max(0,r.np-r.inv))} ລ້ານ</div>`]}
  case 'eq':return ['ເພີ່ມທຶນ','ເອົາຈາກ Assumption "ເພີ່ມທຶນ ຈາກຜູ້ຖືຫຸ້ນ" ຂອງປີ '+Y+'. ເງິນເພີ່ມທຶນ ເອົາໄປຕັດໜີ້ທັງໝົດ',lns([`${M(r.eq)} ລ້ານ`])];
- case 'repay':return ['ຕັດໜີ້',`(ກຳໄລສຸດທິ − ລົງທຶນປົກກະຕິ − Capex) × ${r.sweep}% (ຖ້າຕິດລົບ = 0) + ເພີ່ມທຶນ, ບໍ່ເກີນຍອດໜີ້. ຕັດດອກເບ້ຍຄ້າງກ່ອນ, ແລ້ວບັນຊີດອກເບ້ຍສູງສຸດ`,lns([`(${M(r.np)} − ${M(r.mcap)} − ${M(r.capex)}) × ${r.sweep}% = ${M(r.fromNp)}`+(r.eq?` · + ເພີ່ມທຶນ ${M(r.eq)}`:'')+` → ຕັດໄດ້ ${M(r.repay)} ລ້ານ`])+S.loans.map((l,i)=>r.pay[i]>0?`<div class="ln mini">· ${l.id}: ${M(r.pay[i])}</div>`:'').join('')];
+ case 'repay':return ['ຕັດໜີ້',`(ກຳໄລສຸດທິ − ລົງທຶນປົກກະຕິ − Capex) × ${r.sweep}% (ຖ້າຕິດລົບ = 0) + ເພີ່ມທຶນ, ບໍ່ເກີນຍອດໜີ້. ຕັດຕາມ "ລຳດັບຕັດໜີ້" ໃນແຖບ ເງິນກູ້`,lns([`(${M(r.np)} − ${M(r.mcap)} − ${M(r.capex)}) × ${r.sweep}% = ${M(r.fromNp)}`+(r.eq?` · + ເພີ່ມທຶນ ${M(r.eq)}`:'')+` → ຕັດໄດ້ ${M(r.repay)} ລ້ານ`])+S.loans.map((l,i)=>r.pay[i]>0?`<div class="ln mini">· ${l.id}: ${M(r.pay[i])}</div>`:'').join('')];
  case 'draw':return ['ເບີກເງິນກູ້ໃໝ່','ວົງເງິນກູ້ໃໝ່ ທີ່ເລືອກເບີກໃນປີ '+Y+' (ແຖບ ເງິນກູ້)',S.loans.filter(l=>l.nw&&l.y===y&&l.amt>0).map(l=>`<div class="ln">${l.id}: ${M(l.amt)} ລ້ານ @${l.rate}%</div>`).join('')||lns(['ບໍ່ມີການເບີກໃນປີນີ້'])];
  case 'cash':return ['ເງິນສົດ ທ້າຍປີ','ເງິນສົດຕົ້ນປີ + ເບີກເງິນກູ້ໃໝ່ + ເພີ່ມທຶນ + ກຳໄລສຸດທິ − ລົງທຶນປົກກະຕິ − Capex − ຕັດໜີ້. ຕິດລົບ = ຕ້ອງຫາເງິນມາເພີ່ມ',lns([`${M(r.cash0)}${r.draw?' + '+M(r.draw):''}${r.eq?' + '+M(r.eq):''} ${r.np<0?'− '+M(-r.np):'+ '+M(r.np)} − ${M(r.mcap)} − ${M(r.capex)} − ${M(r.repay)} = ${M(r.cash)} ລ້ານ`])];
  case 'debt':return ['ລວມໜີ້ + ດອກເບ້ຍຄ້າງ','ຍອດຕົ້ນປີ (ລວມເງິນກູ້ໃໝ່ທີ່ເບີກ) − ຕັດໜີ້ໃນປີນີ້. ຄືນທຶນ = ປີທີ່ຍອດນີ້ເປັນ 0',lns([`${M(r.debt0)} − ${M(r.repay)} = ${M(r.debt)} ລ້ານ`])];
