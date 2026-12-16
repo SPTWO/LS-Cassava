@@ -850,22 +850,23 @@ function renderBal(){
  $('#balNote').textContent=`${l.no} · ${un}`;
  if(pts.length<2){$('#chBal').innerHTML='<p class="issue">ຍັງບໍ່ມີລາຍການເບີກ ຫຼື ຊຳລະ ຂອງເງິນກູ້ນີ້</p>';return}
  const cats=pts.map(p=>p[0]),bal=pts.map(p=>p[1]/u),flow=pts.map(p=>p[2]?(p[2].type==='draw'?+p[2].amount:p[2].type==='repay'?-p[2].amount:0)/u:0);
- const W=560,H=250,Pd={l:52,r:14,t:16,b:30},iw=W-Pd.l-Pd.r,ih=H-Pd.t-Pd.b;
+ /* fixed spacing per point so labels never overlap; long histories scroll sideways */
+ const STEP=64,Pd={l:52,r:14,t:18,b:30},W=Math.max(560,Pd.l+Pd.r+cats.length*STEP),H=270,iw=W-Pd.l-Pd.r,ih=H-Pd.t-Pd.b,wide=W>560;
  const mx=Math.max(...bal,...flow,0),mn=Math.min(...flow,0);const st_=niceStep((mx-mn)/5||1);const top=Math.ceil(mx/st_)*st_,bot=Math.floor(mn/st_)*st_;
  const y=v=>Pd.t+ih-(v-bot)/(top-bot||1)*ih,gw=iw/cats.length,x=i=>Pd.l+gw*(i+.5),bw=Math.min(22,gw*.38);
- let g=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="ຍອດໜີ້ ແລະ ການເບີກ-ຊຳລະ">`;
+ let g=`<div class="hscroll"><svg class="chart" viewBox="0 0 ${W} ${H}"${wide?` style="width:${W}px;max-width:none"`:''} role="img" aria-label="ຍອດໜີ້ ແລະ ການເບີກ-ຊຳລະ">`;
  for(let v=bot;v<=top+1e-9;v+=st_)g+=`<line class="grid" x1="${Pd.l}" x2="${W-Pd.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${Pd.l-6}" y="${y(v)+4}" text-anchor="end">${fmt(v,st_<1?1:0)}</text>`;
  g+=`<line class="base" x1="${Pd.l}" x2="${W-Pd.r}" y1="${y(0)}" y2="${y(0)}"/>`;
  flow.forEach((v,i)=>{if(!v)return;const y0=y(0),yv=y(v);g+=`<rect x="${x(i)-bw/2}" y="${Math.min(y0,yv)}" width="${bw}" height="${Math.max(1,Math.abs(yv-y0))}" rx="3" fill="${v>0?'#e0a33a':'var(--good)'}"/><text x="${x(i)}" y="${v>0?yv-6:yv+14}" text-anchor="middle" style="fill:${v>0?'#a86500':'var(--good)'};font-weight:700">${v>0?'+':''}${fmt(v,2)}</text>`});
  let d='';bal.forEach((v,i)=>d+=(i?'L':'M')+x(i)+','+y(v));g+=`<path d="${d}" fill="none" stroke="var(--forest-2)" stroke-width="2.5"/>`;
  bal.forEach((v,i)=>{const t=pts[i][2];g+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="var(--forest-2)" stroke="var(--surface)" stroke-width="2"/><text x="${x(i)}" y="${y(v)-10}" text-anchor="middle" style="fill:var(--forest);font-weight:700;font-size:11.5px;paint-order:stroke;stroke:var(--surface);stroke-width:3px">${fmt(v,2)}</text>`;
   g+=`<rect class="hit" x="${x(i)-gw/2}" y="${Pd.t}" width="${gw}" height="${ih}" data-tip="${q(`<b>${t?isoD(t.date):'ກ່ອນລາຍການທຳອິດ'}</b>${t?`<br>${TXL[t.type]}: ${fmt(t.amount)} ${l.cur}`:''}<br>ຍອດໜີ້ຫຼັງລາຍການ: ${fmt(pts[i][1])} ${l.cur}`)}"/><text x="${x(i)}" y="${H-10}" text-anchor="middle">${cats[i]}</text>`});
- g+='</svg>';
+g+='</svg></div>';
  const dr=tx.filter(t=>t.type==='draw'),rp=tx.filter(t=>t.type==='repay');const sD=dr.reduce((a,t)=>a+ +t.amount,0),sR=rp.reduce((a,t)=>a+ +t.amount,0);
  const days=dr.length>1?(toDate(dr[dr.length-1].date)-toDate(dr[0].date))/864e5/(dr.length-1):null;
  g+=`<div class="legend" style="margin-top:6px"><span><i class="line" style="background:var(--forest-2);height:3px"></i>ຍອດໜີ້ ຫຼັງລາຍການ</span><span><i style="background:#e0a33a"></i>ເບີກເງິນກູ້</span><span><i style="background:var(--good)"></i>ຊຳລະຕົ້ນທຶນ</span></div>
   <div class="kpis" style="margin-top:12px;grid-template-columns:repeat(4,minmax(0,1fr))">${kpi('ເບີກ',dr.length,'ຄັ້ງ',`ລວມ ${fmt(sD/u,2)} ${un}`)}${kpi('ສະເລ່ຍ ຕໍ່ຄັ້ງ',dr.length?fmt(sD/dr.length/u,2):'—',un,'ຂະໜາດການເບີກ')}${kpi('ຄວາມຖີ່',days?fmt(days,0):'—','ມື້/ຄັ້ງ','ໄລຍະຫ່າງ ລະຫວ່າງການເບີກ')}${kpi('ຊຳລະ',rp.length,'ຄັ້ງ',`ລວມ ${fmt(sR/u,2)} ${un}`)}</div>`;
- $('#chBal').innerHTML=g;
+ $('#chBal').innerHTML=g;{const sc=$('#chBal .hscroll');if(sc)sc.scrollLeft=sc.scrollWidth}/* open at the latest entries */
 }
 $('#balLoan').addEventListener('change',renderBal);
 $('#txLoan').addEventListener('change',()=>{const l=LOANS.find(x=>x.loan_no===$('#txLoan').value);if(l)$('#txCur').textContent='('+l.currency+')'});
