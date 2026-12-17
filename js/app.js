@@ -151,16 +151,18 @@ function barChart(el,cats,series,opt={}){
  if(series.length>1)s+=`<div class="legend" style="margin-top:6px">${series.map(se=>`<span><i style="background:${typeof se.color==='function'?se.color(1):se.color}"></i>${se.name}</span>`).join('')}</div>`;
  el.innerHTML=s}
 function lineChart(el,cats,vals,opt){
- const W=560,H=230,P={l:46,r:16,t:16,b:30};const iw=W-P.l-P.r,ih=H-P.t-P.b;const lo=opt.lo,hi=opt.hi;const y=v=>P.t+ih-((v-lo)/(hi-lo))*ih;const x=i=>P.l+iw*(i+.5)/cats.length;
- let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label}">`;
- for(let v=lo;v<=hi+1e-9;v+=opt.step)s+=`<line class="grid" x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${fmt(v,opt.axd||0)}</text>`;
+ /* opt.scroll: fixed px per point, wider than the panel scrolls sideways */
+ const SP=opt.scroll||0,W=SP?Math.max(560,62+cats.length*SP):560,wide=W>560,H=230,P={l:46,r:16,t:16,b:30};const iw=W-P.l-P.r,ih=H-P.t-P.b;const lo=opt.lo,hi=opt.hi;const y=v=>P.t+ih-((v-lo)/(hi-lo))*ih;const x=i=>P.l+iw*(i+.5)/cats.length;
+ let ax='';/* pinned y-axis copy for the scrolling version */
+ let s=`${SP?'<div class="hscroll">':''}<svg class="chart" viewBox="0 0 ${W} ${H}"${wide?` style="width:${W}px;max-width:none"`:''} role="img" aria-label="${opt.label}">`;
+ for(let v=lo;v<=hi+1e-9;v+=opt.step){const t=`<text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${fmt(v,opt.axd||0)}</text>`;s+=`<line class="grid" x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}"/>`+t;ax+=t}
  if(opt.target!=null)s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(opt.target)}" y2="${y(opt.target)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-P.r}" y="${y(opt.target)-6}" text-anchor="end" style="fill:var(--good)">${opt.tlabel}</text>`;
  let d='';vals.forEach((v,i)=>{d+=(i?'L':'M')+x(i)+','+y(v)});s+=`<path d="${d}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
- const every=Math.ceil(cats.length/9);
+ const every=SP?Math.max(1,Math.ceil(56/SP)):Math.ceil(cats.length/9);
  vals.forEach((v,i)=>{const bad=opt.bad&&opt.bad(v);if(opt.dots||bad||i===vals.length-1)s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${bad?5:4}" fill="${bad?'var(--crit)':'var(--s1)'}" stroke="var(--surface)" stroke-width="2"/>`;
   s+=`<rect class="hit" x="${x(i)-iw/cats.length/2}" y="${P.t}" width="${iw/cats.length}" height="${ih}" data-tip="${q(`<b>${cats[i]}</b><br>${fmt(v,opt.dec||0)} ${opt.unit}`)}"/>`;
   if(i%every===0)s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${cats[i]}</text>`});
- el.innerHTML=s+'</svg>'}
+ el.innerHTML=SP?`<div class="hs-wrap">${s}</svg></div>${wide?`<svg class="chart hs-axis" viewBox="0 0 ${P.l} ${H}" style="width:${P.l}px" aria-hidden="true">${ax}</svg>`:''}</div>`:s+'</svg>';if(SP){const sc=el.querySelector('.hscroll');if(sc){sc.dataset.end=1;sc.scrollLeft=sc.scrollWidth;if(sc.scrollWidth>sc.clientWidth)delete sc.dataset.end}}}
 
 let UNIT={};
 function render(){
@@ -244,7 +246,7 @@ function render(){
  $('#kProd').innerHTML=kpi('ແປ້ງຜະລິດໄດ້',fmt(prod),'ໂຕນ',`ແຜນເຖິງມື້ນີ້ ${fmt(tdD)} ໂຕນ`,status(tdD?prod/tdD:null))+kpi('ອັດຕາແປງ',conv?fmt(conv,2):'—',': 1',`ໂຕນ ມັນຕົ້ນທີ່ເກັບຊື້ ຕໍ່ ໂຕນ ແປ້ງ · ແຜນ ${PC?fmt(PC,2):'—'}`)+(()=>{const on=sumA('onspec',fs,ix),off=sumA('offspec',fs,ix);return kpi('On spec',on+off?pct(on/(on+off)):'—','',`25 kg: ${fmt(sumA('p25',fs,ix))} ໂຕນ · 850 kg: ${fmt(sumA('p850',fs,ix))} ໂຕນ`)})()+kpi('ກາກມັນ',fmt(pulp),'ໂຕນ',`ຂາຍ/ອອກແລ້ວ ${fmt(sumA('pulpSold',fs,ix))} ໂຕນ · ເຫຼືອ ${fmt(fs.reduce((t,f)=>t+STK[f].pulp,0))} ໂຕນ`);
  const prodRows=PROD.filter(r=>fs.includes(r.factory)&&(+r.raw_kg||0)>0&&(+r.output_kg||0)>0).sort((a,b)=>a.d-b.d).map(r=>[r.date.slice(8,10)+'/'+r.date.slice(5,7),+r.raw_kg,r.starch_pct==null?null:+r.starch_pct,+r.expected_kg||0,+r.output_kg,(+r.raw_kg)/(+r.output_kg),+r.pulp_kg||0]);
  barChart($('#chDaily'),prodRows.map(r=>r[0]),[{name:'ແປ້ງ',data:prodRows.map(r=>r[4]/1000),color:'var(--s1)'}],{unit:' ໂຕນ',dec:1,label:'ແປ້ງຕໍ່ມື້',maxLbl:8});
- if(prodRows.length)lineChart($('#chConv'),prodRows.map(r=>r[0]),prodRows.map(r=>r[5]),{lo:Math.min(3,Math.floor(Math.min(...prodRows.map(r=>r[5]))*2)/2),hi:Math.max(5.5,Math.ceil(Math.max(...prodRows.map(r=>r[5]))*2)/2),step:.5,axd:1,dec:2,unit:'ໂຕນ ມັນ / ໂຕນ ແປ້ງ',label:'ອັດຕາແປງ',target:PC,tlabel:PC?'ແຜນ '+fmt(PC,2):'',dots:true,bad:v=>v>4.5});else $('#chConv').innerHTML='<p class="issue">ຍັງບໍ່ມີຂໍ້ມູນ</p>';
+ if(prodRows.length)lineChart($('#chConv'),prodRows.map(r=>r[0]),prodRows.map(r=>r[5]),{lo:Math.min(3,Math.floor(Math.min(...prodRows.map(r=>r[5]))*2)/2),hi:Math.max(5.5,Math.ceil(Math.max(...prodRows.map(r=>r[5]))*2)/2),step:.5,axd:1,dec:2,unit:'ໂຕນ ມັນ / ໂຕນ ແປ້ງ',label:'ອັດຕາແປງ',target:PC,tlabel:PC?'ແຜນ '+fmt(PC,2):'',dots:true,bad:v=>v>4.5,scroll:20});else $('#chConv').innerHTML='<p class="issue">ຍັງບໍ່ມີຂໍ້ມູນ</p>';
  if(!prodRows.length)$('#chDaily').innerHTML='<p class="issue">ຍັງບໍ່ມີຂໍ້ມູນ</p>';
  $('#tProd').innerHTML=prodRows.length?`<thead><tr><th>ວັນທີ</th><th class="n">ມັນຕົ້ນ (kg)</th><th class="n">% ແປ້ງໃນຫົວ</th><th class="n">ຄວນໄດ້ (kg)</th><th class="n">ໄດ້ຕົວຈິງ (kg)</th><th class="n">ໄດ້/ຄວນໄດ້</th><th class="n">ອັດຕາແປງ</th><th class="n">ກາກມັນ (kg)</th><th>ສະຖານະ</th></tr></thead><tbody>`+
   prodRows.slice().reverse().map(r=>{const e=r[3]?r[4]/r[3]:null;const s=e>1.02?['warn','ເກີນ 100%: ກວດ']:r[5]>4.5?['crit','ສິ້ນເປືອງ']:['good','ປົກກະຕິ'];return `<tr><td>${r[0]}</td><td class="n">${fmt(r[1])}</td><td class="n">${r[2]==null?'—':fmt(r[2],1)+'%'}</td><td class="n">${fmt(r[3])}</td><td class="n">${fmt(r[4])}</td><td class="n">${pct(e)}</td><td class="n">${fmt(r[5],2)}</td><td class="n">${fmt(r[6])}</td><td><span class="pill ${s[0]}">${s[1]}</span></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="src">ຍັງບໍ່ມີຂໍ້ມູນການຜະລິດ</td></tr></tbody>';
@@ -360,7 +362,7 @@ $('#prd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function save(){try{localStorage.setItem('ls-view2',JSON.stringify(st))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem('ls-view2')||'null');if(s&&['all','xan','nan'].includes(s.f)){Object.assign(st,s);if(!['season','month','custom'].includes(st.p))st.p='season';document.querySelectorAll('#factorySeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===st.f))}}catch(e){}
 const views=['overview','procure','produce','sales','cost','stock','debt','cash','fm','import'];
-function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'overview';views.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'overview';views.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#v-'+v+' .hscroll[data-end]').forEach(sc=>{sc.scrollLeft=sc.scrollWidth;delete sc.dataset.end});/* charts drawn while hidden open at the latest point */document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',route);
 
 /* ===== Excel import → Supabase ===== */
