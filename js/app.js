@@ -13,7 +13,7 @@ const isoOf=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 let ROLE='viewer',USERNAME='',BANK=[],BANK_ERR=null;
 let SET={},SEASON='2026-27',S0=new Date(2026,8,1),NM=9,M=[],NOWI=0,NOWFRAC=0,FX=3242;
 let plan={},act={},PL={},SEASON_NET={},PU={},CMF={xan:[],nan:[]},contracts=[],SHIP=[],PROC=[],PROD=[],MOVES=[],STK={},LAST={},LOANS=[],LTX=[],OUT_NC={xan:0,nan:0},ADV={xan:0,nan:0},PEND={xan:0,nan:0};
-const AK=['proc','trucks','kip','toProd','waste','prod','p25','p850','onspec','offspec','pulp','pulpSold','exp','e25','e850','inv','invT','rev','revT','cash','ded','dir','ind','int'];
+const AK=['pxV','pxT','proc','trucks','kip','toProd','waste','prod','p25','p850','onspec','offspec','pulp','pulpSold','exp','e25','e850','inv','invT','rev','revT','cash','ded','dir','ind','int'];
 const PLK=['rexp','rpulp','raw','oth','mkt','salL','salF','admin','maint','support','asset','othI','int'];
 const owe=fs=>{const a=fs.reduce((t,f)=>t+ADV[f],0),p=fs.reduce((t,f)=>t+PEND[f],0),o=[];if(a>0.05)o.push(`ໄດ້ເງິນແລ້ວ ຍັງບໍ່ສົ່ງ ${fmt(a)} ໂຕນ`);if(p>0.05)o.push(`ສົ່ງແລ້ວ ລໍຖ້າລາຄາ ${fmt(p)} ໂຕນ`);return o.join(' · ')||'ສົ່ງ ແລະ ໃບແຈ້ງໜີ້ ກົງກັນ'};
 const mi=d=>(d.getFullYear()-S0.getFullYear())*12+d.getMonth()-S0.getMonth();
@@ -57,7 +57,7 @@ function buildModel(D){window.LS_COSTS=D.costs;
   add(f,'onspec',d,(+r.onspec_kg||0)/1000);add(f,'offspec',d,(+r.offspec_kg||0)/1000);add(f,'pulp',d,(+r.pulp_kg||0)/1000)});
  MOVES.forEach(r=>{const w=(+r.weight_kg||0)/1000;if(r.kind==='pulp'){add(r.factory,'pulpSold',r.d,w);return}
   if(r.direction==='out'&&!/reprocess/i.test(r.buyer_type||'')){add(r.factory,'exp',r.d,w);add(r.factory,+r.bag_size===850?'e850':'e25',r.d,w)}});
- SHIP.forEach(r=>{add(r.factory,'inv',r.d,+r.amount||0);add(r.factory,'invT',r.d,+r.tons||0);add(r.factory,'cash',r.d,+r.cash||0);add(r.factory,'ded',r.d,+r.deduct||0)});
+ SHIP.forEach(r=>{add(r.factory,'inv',r.d,+r.amount||0);add(r.factory,'invT',r.d,+r.tons||0);if(+r.price>0&&+r.tons>0){add(r.factory,'pxV',r.d,r.price*r.tons);add(r.factory,'pxT',r.d,+r.tons)}/* avg price from the price column: the full invoice amount sits on the first trip's row */add(r.factory,'cash',r.d,+r.cash||0);add(r.factory,'ded',r.d,+r.deduct||0)});
  const pp=+SET.pulp_price||0;
  // revenue is recognised when starch leaves the warehouse: each out-ton takes the price of the
  // oldest invoice lot by lot number (Sheet 2.1) of the same customer; tons without a lot wait for a price
@@ -164,6 +164,7 @@ function lineChart(el,cats,vals,opt){
   if(i%every===0)s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${cats[i]}</text>`});
  el.innerHTML=SP?`<div class="hs-wrap">${s}</svg></div>${wide?`<svg class="chart hs-axis" viewBox="0 0 ${P.l} ${H}" style="width:${P.l}px" aria-hidden="true">${ax}</svg>`:''}</div>`:s+'</svg>';if(SP){const sc=el.querySelector('.hscroll');if(sc){sc.dataset.end=1;sc.scrollLeft=sc.scrollWidth;if(sc.scrollWidth>sc.clientWidth)delete sc.dataset.end}}}
 
+const avgPx=(fs,ix)=>{const t=sumA('pxT',fs,ix);if(t)return sumA('pxV',fs,ix)/t;const n=sumA('invT',fs,ix);return n?sumA('inv',fs,ix)/n:null};
 let UNIT={};
 function render(){
  if(!M.length)return;
@@ -255,7 +256,7 @@ function render(){
  const cs=contracts.filter(c=>fs.includes(c[0]));const S=i=>cs.reduce((t,c)=>t+(c[i]||0),0);
  const cT=S(4),cDep=S(6),cRecv=S(10),cInvT=S(7),cOff=S(9),cBal=cRecv-cOff,cOwe=cDep-cRecv;
  $('#kSales').innerHTML=kpi('ສົ່ງອອກ (ອອກສາງ)',fmt(exp),'ໂຕນ',`ແຜນເຖິງມື້ນີ້ ${fmt(tdE)} ໂຕນ<br>${owe(fs)}`,status(tdE?exp/tdE:null))+kpi('ສັນຍາທັງໝົດ',fmt(cT),'ໂຕນ',`${cs.length} ສັນຍາ · ${pct(cT/plan_total(fs,'prod'))} ຂອງແຜນຜະລິດທັງລະດູ`)+
-  kpi('ລາຄາສົ່ງອອກສະເລ່ຍ',sumA('invT',fs,ix)?fmt(sumA('inv',fs,ix)/sumA('invT',fs,ix)):'—','ຢວນ/ໂຕນ',exp?`ຕາມມື້ສົ່ງອອກ · ຊ່ວງ ${(()=>{const pr=SHIP.filter(s=>fs.includes(s.factory)&&s.price>0).map(s=>+s.price);return pr.length?fmt(Math.min(...pr))+'–'+fmt(Math.max(...pr)):'—'})()} · ມູນຄ່າໃບແຈ້ງໜີ້ ${mcny(sumA('inv',fs,ix))} ລ້ານ`:'ຍັງບໍ່ມີການສົ່ງອອກ')+
+  kpi('ລາຄາສົ່ງອອກສະເລ່ຍ',avgPx(fs,ix)?fmt(avgPx(fs,ix)):'—','ຢວນ/ໂຕນ',exp?`ຕາມມື້ສົ່ງອອກ · ຊ່ວງ ${(()=>{const pr=SHIP.filter(s=>fs.includes(s.factory)&&s.price>0).map(s=>+s.price);return pr.length?fmt(Math.min(...pr))+'–'+fmt(Math.max(...pr)):'—'})()} · ມູນຄ່າໃບແຈ້ງໜີ້ ${mcny(sumA('inv',fs,ix))} ລ້ານ`:'ຍັງບໍ່ມີການສົ່ງອອກ')+
   kpi('ສິນຄ້າຄ້າງສາງ',fmt(stockT),'ໂຕນ',stockT?`ແປ້ງ · 25 kg: ${fmt(fs.reduce((t,f)=>t+STK[f].s25,0))} · 850 kg: ${fmt(fs.reduce((t,f)=>t+STK[f].s850,0))} · ກາກມັນ ${fmt(fs.reduce((t,f)=>t+STK[f].pulp,0))} ໂຕນ`:'ບໍ່ມີສິນຄ້າໃນສາງ');
  // latest price = newest invoice lot (by lot number) of the contract; overall = newest lot of the most recently shipped contract
  const lotLast=L=>L.filter(x=>+x.price>0).sort((p,q)=>String(p.invoice_no||'').localeCompare(String(q.invoice_no||''),undefined,{numeric:true})).slice(-1)[0];
@@ -533,7 +534,7 @@ function notesHTML(){
   ['ຜະລິດແປ້ງ',P('prod')?pd/P('prod'):null,`${fmt(pd)} / ${fmt(P('prod'))} ໂຕນ`,`ອັດຕາແປງ ${conv?fmt(conv,2):'—'} : 1 · ແຜນ ${planConv(fs)?fmt(planConv(fs),2):'—'}`],
   ['ສົ່ງອອກແປ້ງ',P('exp')?ex/P('exp'):null,`${fmt(ex)} / ${fmt(P('exp'))} ໂຕນ`,owe(fs)],
   ['ກຳໄລ/ຂາດທຶນ ສຸດທິ',ixPL.length?ach(nA,nP):null,ixPL.length?`${mcny(nA)} / ${mcny(nP)} ລ້ານ ຢວນ`:'ຍັງບໍ່ມີຂໍ້ມູນ','ຕົວຈິງ / ແຜນ'],
-  (()=>{const e=fs.reduce((t,f)=>t+PU[f].exp,0),pp=e?fs.reduce((t,f)=>t+PU[f].rexp,0)/e:0,ap=sumA('invT',fs,ix)?sumA('inv',fs,ix)/sumA('invT',fs,ix):null;return ['ລາຄາຂາຍແປ້ງ',ap?ap/pp:null,ap?`${fmt(ap)} / ${fmt(pp)} ຢວນ/ໂຕນ`:'ຍັງບໍ່ມີການສົ່ງອອກ','ສະເລ່ຍ ຕາມມື້ສົ່ງອອກ']})()];
+  (()=>{const e=fs.reduce((t,f)=>t+PU[f].exp,0),pp=e?fs.reduce((t,f)=>t+PU[f].rexp,0)/e:0,ap=avgPx(fs,ix);return ['ລາຄາຂາຍແປ້ງ',ap?ap/pp:null,ap?`${fmt(ap)} / ${fmt(pp)} ຢວນ/ໂຕນ`:'ຍັງບໍ່ມີການສົ່ງອອກ','ສະເລ່ຍ ຕາມມື້ສົ່ງອອກ']})()];
  return `<div class="rn">${it.map(([t,r,v,d])=>{const c=r==null?'mute':r>=1?'good':r>=.9?'warn':'crit';const ic=c==='good'?'✓':c==='warn'?'!':c==='crit'?'✕':'–';
   return `<div class="rn-i ${c}"><span class="rn-ic">${ic}</span><div class="rn-b"><div class="rn-h"><b>${t}</b><span class="rn-v">${r==null?'—':pct(r)}</span></div><div class="rn-bar"><i style="width:${r==null?0:Math.max(0,Math.min(1,r))*100}%"></i></div><div class="rn-d"><span>${v}</span><span>${d}</span></div></div></div>`}).join('')}</div>`}
 function cloneBlock(b){
