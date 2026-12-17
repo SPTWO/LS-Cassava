@@ -100,7 +100,7 @@ create table if not exists public.cost_entries (
 create table if not exists public.loans (
   loan_no text primary key, currency text not null check (currency in ('LAK','CNY','USD','THB')),
   limit_amt numeric default 0, balance numeric default 0, rate numeric default 0,
-  available numeric default 0, interest_due numeric default 0, interest_period text,
+  available numeric default 0, interest_due numeric default 0, interest_period text, interest_due2 numeric default 0, interest_period2 text,
   purpose text check (purpose in ('fix','wc')), maturity date, sort int default 0
 );
 create table if not exists public.loan_txns (

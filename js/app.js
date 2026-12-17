@@ -635,11 +635,13 @@ const PUR={fix:'ທຶນຄົງທີ່',wc:'ທຶນໝູນວຽນ'};
 const isoD=s=>{if(!s)return '—';const [y,m,d]=String(s).slice(0,10).split('-');return `${d}/${m}/${y}`};
 const toK=(v,cur)=>cur==='CNY'?v*FX:v;
 const bigK=v=>{const a=Math.abs(v);return a>=1e9?fmt(v/1e9,2)+' ຕື້':a>=1e6?fmt(v/1e6,2)+' ລ້ານ':fmt(v)};
-const LN=l=>({no:l.loan_no,cur:l.currency,limit:+l.limit_amt||0,bal:+l.balance||0,rate:+l.rate||0,avail:+l.available||0,intDue:+l.interest_due||0,purpose:l.purpose,mat:l.maturity,period:l.interest_period});
+const LN=l=>({no:l.loan_no,cur:l.currency,limit:+l.limit_amt||0,bal:+l.balance||0,rate:+l.rate||0,avail:+l.available||0,d1:+l.interest_due||0,d2:+l.interest_due2||0,intDue:(+l.interest_due||0)+(+l.interest_due2||0),purpose:l.purpose,mat:l.maturity,period:l.interest_period,period2:l.interest_period2});
+/* overdue interest sits in two periods (interest_due = older, interest_due2 = newer); a payment clears the older one first */
+const payInt=(l,amt)=>{const a=Math.min(l.d1,Math.max(0,amt));return {interest_due:l.d1-a,...(l.d2||amt>a?{interest_due2:Math.max(0,l.d2-(amt-a))}:{})}};
 function renderDebt(){
  const L=LOANS.map(LN);if(!L.length){$('#tDebt').innerHTML='<tbody><tr><td class="src">ຍັງບໍ່ມີຂໍ້ມູນເງິນກູ້ (ແລ່ນ seed.sql ກ່ອນ)</td></tr></tbody>';return}
  const sum=f=>L.reduce((t,l)=>t+toK(f(l),l.cur),0);
- const lim=sum(l=>l.limit),bal=sum(l=>l.bal),av=sum(l=>l.avail),idue=sum(l=>l.intDue);
+ const lim=sum(l=>l.limit),bal=sum(l=>l.bal),av=sum(l=>l.avail),idue=sum(l=>l.intDue),idue1=sum(l=>l.d1),idue2=sum(l=>l.d2);
  const wc=L.filter(l=>l.purpose==='wc');const wcLim=wc.reduce((t,l)=>t+toK(l.limit,l.cur),0);
  const SS=isoOf(S0);const sx=LTX.filter(t=>t.date>=SS);const lc=no=>(L.find(l=>l.no===no)||{cur:'LAK'}).cur;
  const sDraw=sx.filter(t=>t.type==='draw');const dK=sDraw.reduce((a,t)=>a+toK(+t.amount,lc(t.loan_no)),0);
@@ -649,11 +651,11 @@ function renderDebt(){
   kpi('ວົງເງິນ ທີ່ນຳໃຊ້ໃນລະດູນີ້',bigK(dK),'ກີບ',`ເບີກ ${sDraw.length} ຄັ້ງ ແຕ່ ${isoD(SS)}`);
  const fx=SET.fx||{};$('#debtNote').textContent=`${L.length} ບັນຊີ · ອັດຕາ ${fmt(FX)} ກີບ/ຢວນ (${fx.source||''} ${isoD(fx.date)})`;
  $('#fxRate').value=FX;$('#fxDate').value=fx.date||'';$('#fxInfo').textContent=`ໃຊ້ຢູ່: ${fmt(FX)} · ${isoD(fx.date)}`;
- const now=new Date();const per=L.find(l=>l.period)?.period;
- $('#tDebt').innerHTML=`<thead><tr><th>ລ/ດ</th><th>ເລກບັນຊີເງິນກູ້</th><th>ສະກຸນ</th><th class="n">ວົງເງິນອະນຸມັດ</th><th class="n">ຍອດເຫຼືອໜີ້</th><th>ໃຊ້ວົງເງິນ</th><th class="n">ອັດຕາ</th><th class="n">ຍັງເບີກໄດ້</th><th class="n">ດອກເບ້ຍຄ້າງຊຳລະ${per?`<br><span class="src">ເດືອນ ${esc(per)}</span>`:''}</th><th>ເປົ້າໝາຍ</th><th>ຄົບກຳນົດ</th></tr></thead><tbody>`+
+ const now=new Date();const per=L.find(l=>l.period)?.period,per2=L.find(l=>l.period2)?.period2,two=!!(per2||idue2);
+ $('#tDebt').innerHTML=`<thead><tr><th>ລ/ດ</th><th>ເລກບັນຊີເງິນກູ້</th><th>ສະກຸນ</th><th class="n">ວົງເງິນອະນຸມັດ</th><th class="n">ຍອດເຫຼືອໜີ້</th><th>ໃຊ້ວົງເງິນ</th><th class="n">ອັດຕາ</th><th class="n">ຍັງເບີກໄດ້</th><th class="n">ດອກເບ້ຍຄ້າງຊຳລະ${per?`<br><span class="src">ເດືອນ ${esc(per)}</span>`:''}</th>${two?`<th class="n">ດອກເບ້ຍຄ້າງຊຳລະ${per2?`<br><span class="src">ເດືອນ ${esc(per2)}</span>`:''}</th>`:''}<th>ເປົ້າໝາຍ</th><th>ຄົບກຳນົດ</th></tr></thead><tbody>`+
   L.map((l,i)=>{const u=l.limit?l.bal/l.limit:0;const md=toDate(l.mat);
-   return `<tr><td>${i+1}</td><td class="mono">${l.no}</td><td>${l.cur}</td><td class="n">${fmt(l.limit)}</td><td class="n"><b>${fmt(l.bal)}</b></td><td><span class="use"><span class="ab-t"><i style="width:${Math.min(1,u)*100}%"></i></span>${pct(u)}</span></td><td class="n">${fmt(l.rate,2)}%</td><td class="n">${l.avail?fmt(l.avail):'0'}</td><td class="n">${l.intDue?`<span class="pill warn">${fmt(l.intDue)}</span>`:'—'}</td><td><span class="tag ${l.purpose}">${PUR[l.purpose]||''}</span></td><td>${isoD(l.mat)}<div class="src">${(()=>{if(!md)return '';if(md<=now)return 'ຄົບແລ້ວ';let m=(md.getFullYear()-now.getFullYear())*12+md.getMonth()-now.getMonth()-(md.getDate()<now.getDate()?1:0);const y=Math.floor(m/12);m%=12;return 'ເຫຼືອ '+(y?y+' ປີ ':'')+(m?m+' ເດືອນ':'')})()}</div></td></tr>`}).join('')+
-  `<tr class="total"><td colspan="3">ລວມ ທຽບເທົ່າກີບ</td><td class="n">${fmt(lim)}</td><td class="n">${fmt(bal)}</td><td>${pct(bal/lim)}</td><td></td><td class="n">${fmt(av)}</td><td class="n">${fmt(idue)}</td><td colspan="2"></td></tr></tbody>`;
+   return `<tr><td>${i+1}</td><td class="mono">${l.no}</td><td>${l.cur}</td><td class="n">${fmt(l.limit)}</td><td class="n"><b>${fmt(l.bal)}</b></td><td><span class="use"><span class="ab-t"><i style="width:${Math.min(1,u)*100}%"></i></span>${pct(u)}</span></td><td class="n">${fmt(l.rate,2)}%</td><td class="n">${l.avail?fmt(l.avail):'0'}</td>${(two?[l.d1,l.d2]:[l.intDue]).map(v=>`<td class="n">${v?`<span class="pill warn">${fmt(v)}</span>`:'—'}</td>`).join('')}<td><span class="tag ${l.purpose}">${PUR[l.purpose]||''}</span></td><td>${isoD(l.mat)}<div class="src">${(()=>{if(!md)return '';if(md<=now)return 'ຄົບແລ້ວ';let m=(md.getFullYear()-now.getFullYear())*12+md.getMonth()-now.getMonth()-(md.getDate()<now.getDate()?1:0);const y=Math.floor(m/12);m%=12;return 'ເຫຼືອ '+(y?y+' ປີ ':'')+(m?m+' ເດືອນ':'')})()}</div></td></tr>`}).join('')+
+  `<tr class="total"><td colspan="3">ລວມ ທຽບເທົ່າກີບ</td><td class="n">${fmt(lim)}</td><td class="n">${fmt(bal)}</td><td>${pct(bal/lim)}</td><td></td><td class="n">${fmt(av)}</td>${two?`<td class="n">${fmt(idue1)}</td><td class="n">${fmt(idue2)}</td>`:`<td class="n">${fmt(idue)}</td>`}<td colspan="2"></td></tr>${two?`<tr class="total"><td colspan="8">ດອກເບ້ຍຄ້າງຊຳລະ ລວມທັງ 2 ງວດ (ທຽບເທົ່າກີບ)</td><td class="n" colspan="2">${fmt(idue)}</td><td colspan="2"></td></tr>`:''}</tbody>`;
  const opts=L.map(l=>`<option value="${l.no}">${l.no} (${l.cur} · ${PUR[l.purpose]||''})</option>`).join('');
  const wcNo=(L.find(l=>l.purpose==='wc'&&l.cur==='CNY')||L[0]).no;
  const keep=$('#txLoan').value||wcNo;$('#txLoan').innerHTML=opts;$('#txLoan').value=keep;$('#txCur').textContent='('+(L.find(l=>l.no===$('#txLoan').value)||L[0]).cur+')';
@@ -732,7 +734,7 @@ function renderLoanUse(){
  $('#useCh').innerHTML=g}
 /* edit / delete a loan transaction (fix typing mistakes); loan balances are corrected by reversing the old entry and applying the new one */
 let EDTX=null;
-function txEffect(row,type,amt,sign){const l=LN(row),u={};if(type==='draw'){u.balance=l.bal+sign*amt;u.available=l.avail-sign*amt}else if(type==='repay'){u.balance=l.bal-sign*amt;if(l.purpose==='wc')u.available=l.avail+sign*amt}else if(type==='int'){u.interest_due=Math.max(0,l.intDue-sign*amt)}Object.assign(row,u);return u}
+function txEffect(row,type,amt,sign){const l=LN(row),u={};if(type==='draw'){u.balance=l.bal+sign*amt;u.available=l.avail-sign*amt}else if(type==='repay'){u.balance=l.bal-sign*amt;if(l.purpose==='wc')u.available=l.avail+sign*amt}else if(type==='int'){if(sign>0)Object.assign(u,payInt(l,amt));else u.interest_due=l.d1+amt/* undo: back onto the older period */}Object.assign(row,u);return u}
 function openTxEdit(id){const t=LTX.find(x=>x.id===id);if(!t)return;EDTX=t;const L=LOANS.map(LN);
  $('#txEdSub').textContent=`${TXL[t.type]} · ${isoD(t.date)} · ${fmt(t.amount)} ${(L.find(l=>l.no===t.loan_no)||{}).cur||''}`;
  $('#eDate').value=t.date;$('#eLoan').innerHTML=L.map(l=>`<option value="${l.no}">${l.no} (${l.cur} · ${PUR[l.purpose]||''})</option>`).join('');$('#eLoan').value=t.loan_no;
@@ -741,7 +743,7 @@ function openTxEdit(id){const t=LTX.find(x=>x.id===id);if(!t)return;EDTX=t;const
 const closeTxEdit=()=>{$('#txEdModal').hidden=true;EDTX=null};
 $('#txEdClose').onclick=closeTxEdit;$('#txEdModal').addEventListener('click',e=>{if(e.target.id==='txEdModal')closeTxEdit()});
 $('#eType').addEventListener('change',e=>{$('#eCat').disabled=e.target.value!=='draw'});
-async function persistLoans(nos){for(const no of new Set(nos)){const r=LOANS.find(x=>x.loan_no===no);if(!r)continue;const {error}=await sb.from('loans').update({balance:r.balance,available:r.available,interest_due:r.interest_due}).eq('loan_no',no);if(error)throw error}}
+async function persistLoans(nos){for(const no of new Set(nos)){const r=LOANS.find(x=>x.loan_no===no);if(!r)continue;const {error}=await sb.from('loans').update({balance:r.balance,available:r.available,interest_due:r.interest_due,...('interest_due2' in r?{interest_due2:r.interest_due2}:{})}).eq('loan_no',no);if(error)throw error}}
 $('#txEdForm').addEventListener('submit',async e=>{e.preventDefault();const t=EDTX;if(!t)return;const msg=$('#txEdMsg');
  const d=$('#eDate').value,no=$('#eLoan').value,ty=$('#eType').value,amt=+$('#eAmt').value,cat=ty==='draw'?($('#eCat').value||null):null,note=$('#eNote').value.trim()||null;
  if(!d){msg.textContent='ເລືອກວັນທີ';return}if(!(amt>0)){msg.textContent='ໃສ່ຈຳນວນເງິນ ຫຼາຍກວ່າ 0';return}
@@ -882,7 +884,7 @@ $('#txForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$(
  if(!d){msg.textContent='ເລືອກວັນທີ';return}if(!(amt>0)){msg.textContent='ໃສ່ຈຳນວນເງິນ ຫຼາຍກວ່າ 0';return}
  if(t==='draw'&&amt>l.avail){msg.textContent=`ເບີກເກີນວົງເງິນ: ຍັງເບີກໄດ້ ${fmt(l.avail)} ${l.cur}`;return}
  if(t==='repay'&&amt>l.bal){msg.textContent=`ຊຳລະເກີນຍອດໜີ້: ຍອດເຫຼືອ ${fmt(l.bal)} ${l.cur}`;return}
- const upd={};if(t==='draw'){upd.balance=l.bal+amt;upd.available=l.avail-amt}else if(t==='repay'){upd.balance=l.bal-amt;if(l.purpose==='wc')upd.available=l.avail+amt}else{upd.interest_due=Math.max(0,l.intDue-amt)}
+ const upd={};if(t==='draw'){upd.balance=l.bal+amt;upd.available=l.avail-amt}else if(t==='repay'){upd.balance=l.bal-amt;if(l.purpose==='wc')upd.available=l.avail+amt}else Object.assign(upd,payInt(l,amt))
  msg.textContent='ກຳລັງບັນທຶກ …';
  const r1=await sb.from('loan_txns').insert({date:d,loan_no:l.no,type:t,amount:amt,prev_balance:l.bal,note:$('#txNote').value.trim()||null,...(t==='draw'?{category:$('#txCat').value||null}:{})});if(r1.error){msg.textContent='ບັນທຶກບໍ່ສຳເລັດ: '+r1.error.message;return}
  const r2=await sb.from('loans').update(upd).eq('loan_no',l.no);if(r2.error){msg.textContent='ອັບເດດຍອດບໍ່ສຳເລັດ: '+r2.error.message;return}

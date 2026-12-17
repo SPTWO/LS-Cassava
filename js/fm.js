@@ -35,7 +35,7 @@ function ser(f,k,n){const a=S.fac[f][k],g=GR[k],o=[];for(let y=0;y<n;y++){const 
 function sysLoans(){if(!APP.LOANS.length)return DEF.loans.map(l=>({...l}));
  const cny=(v,c)=>c==='CNY'?+v||0:(+v||0)/APP.FX,out=[];let due=0;
  APP.LOANS.forEach(l=>{const mat=l.maturity?new Date(l.maturity):null;const term=mat?Math.max(1,Math.ceil((mat-APP.S0)/(365.25*864e5))):5;
-  out.push({id:l.loan_no,term,bal:Math.round(cny(l.balance,l.currency)),rate:+l.rate||0});due+=cny(l.interest_due,l.currency)});
+  out.push({id:l.loan_no,term,bal:Math.round(cny(l.balance,l.currency)),rate:+l.rate||0});due+=cny(l.interest_due,l.currency)+cny(l.interest_due2||0,l.currency)});
  out.push({id:'ດອກເບ້ຍຄ້າງ',term:1,bal:Math.round(due),rate:0,first:1});out.push({id:'ວົງເງິນກູ້ໃໝ່ 1',nw:1,term:5,amt:0,rate:7,y:0,bal:0});return out}
 function sysCash(){if(!APP.BANK.length)return DEF.co.cash0;const d0=APP.isoOf(APP.S0),U=(APP.SET.fx_other&&+APP.SET.fx_other.usd)||22000,T=(APP.SET.fx_other&&+APP.SET.fx_other.thb)||680;
  const fx=c=>c==='CNY'?1:c==='LAK'?1/APP.FX:c==='USD'?U/APP.FX:T/APP.FX;return Math.round(APP.BANK.reduce((t,r)=>t+(+r.opening||0)*fx(r.currency)+(r.date&&r.date<d0?((+r.amt_in||0)-(+r.amt_out||0))*fx(r.currency):0),0))}
