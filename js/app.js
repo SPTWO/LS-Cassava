@@ -391,7 +391,7 @@ P.production=(rows,fac)=>{const h=findHdr(rows,['ຮັບມັນຕົ້ນ�
 P.stock_moves=(rows,fac)=>{const h=findHdr(rows,['出库日期']);if(h<0)return null;const H=rows[h];
  const c={d:ci(H,'出库日期'),b:ci(H,'合同单号'),pr:ci(H,'货品名称'),bags:ci(H,'出库数量'),bs:ci(H,'ຂະໜາດເປົາ'),w:ci(H,'总重量'),co:ci(H,'出货人'),no:ci(H,'备注'),s:ci(H,'status')};
  const out=[];rows.slice(h+1).forEach(r=>{const d=parseDate(r[c.d]);if(!inSeason(d))return;const w=num(r[c.w]);if(!w)return;const pr=String(r[c.pr]??'');
-  const pulp=/ກາກມັນ|薯渣/.test(pr);out.push({season:SEASON,factory:fac,date:isoOf(d),kind:pulp?'pulp':'starch',direction:String(r[c.s]??'').trim().toLowerCase()||null,buyer_type:r[c.b]!=null?String(r[c.b]).trim():null,
+  const pulp=/ກາກມັນ|薯渣/.test(pr);out.push({season:SEASON,factory:fac,date:isoOf(d),kind:pulp?'pulp':'starch',direction:c.s<0?(/reprocess/i.test(String(r[c.b]??''))?null:'out'):String(r[c.s]??'').trim().toLowerCase()||null,/* no in/out column (MN sheet): every row is a dispatch, except Reprocess */buyer_type:r[c.b]!=null?String(r[c.b]).trim():null,
    product:pr||null,bag_size:pulp?null:(/850/.test(pr)?850:25),bags:num(r[c.bags]),weight_kg:w,company:r[c.co]!=null?String(r[c.co]).trim():null,note:r[c.no]!=null?String(r[c.no]).trim():null})});return out};
 P.shipments=(rows,fac)=>{const h=findHdr(rows,['ເລກທີສັນຍາ','ວັນທີ່ສົ່ງອອກ']);if(h<0)return null;const H=rows[h];
  const c={no:ci(H,'ເລກທີສັນຍາ'),p:ci(H,'unitprice'),a:ci(H,'ຈຳນວນເງີນ','amount'),d:ci(H,'ວັນທີ່ສົ່ງອອກ'),t:ci(H,'出仓'),cash:ci(H,'ໄດ້ຮັບເງີນແລ້ວ'),ded:ci(H,'deductadvance')};
