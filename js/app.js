@@ -72,7 +72,9 @@ function buildModel(D){window.LS_COSTS=D.costs;
   ADV={xan:0,nan:0};Object.entries(lots).forEach(([k,L])=>{const f=k.split('|')[0];if(ADV[f]!=null)ADV[f]+=L.reduce((t,l)=>t+l.t,0)})}
  for(const fc of ['xan','nan'])for(let i=0;i<NM;i++){PL[fc].rexp.a[i]=act[fc].rev[i];PL[fc].rpulp.a[i]=act[fc].pulpSold[i]*pp}
  CMF={xan:[],nan:[]};
- D.costs.forEach(r=>{const fc=r.factory,i=mi(toDate(r.month));if(i<0||i>=NM||!PL[fc]||!PL[fc][r.category])return;PL[fc][r.category].a[i]+=+r.amount||0;if(!CMF[fc].includes(i))CMF[fc].push(i);
+ // actual pulp sales value from the Cost sheet replaces tons × fixed price when present
+ for(const fc of ['xan','nan'])if(D.costs.some(r=>r.factory===fc&&r.category==='rpulp'))PL[fc].rpulp.a.fill(0);
+ D.costs.forEach(r=>{const fc=r.factory,i=mi(toDate(r.month));if(i<0||i>=NM||!PL[fc]||!PL[fc][r.category])return;if(r.category==='rpulp'){PL[fc].rpulp.a[i]+=+r.amount||0;return}PL[fc][r.category].a[i]+=+r.amount||0;if(!CMF[fc].includes(i))CMF[fc].push(i);
   const g=r.category==='int'?'int':['raw','oth','mkt'].includes(r.category)?'dir':'ind';act[fc][g][i]+=+r.amount||0});
  CMF.xan.sort((a,b)=>a-b);CMF.nan.sort((a,b)=>a-b);
  // P&L counts closed months only: the current month joins once it has ended
@@ -411,9 +413,11 @@ P.deposits=rows=>{const h=findHdr(rows,['continvno']);if(h<0)return null;const H
  const by={};rows.slice(h+1).forEach(r=>{if(!/advance/i.test(String(r[c.r]??''))||!/receiv/i.test(String(r[c.s]??'')))return;
   const key=String(r[c.inv]??'').trim().replace(/^INV-/i,'').replace(/-\d+$/,'');if(!key)return;by[key]=(by[key]||0)+num(r[c.m])});return by};
 const CAT=code=>{const c=String(code).replace(/-(SNK|MN)$/i,'');if(/^salary-f/i.test(code))return 'salF';const b=c.split('-')[0].toLowerCase();
- return ({hh:'raw',tran:'oth',bio:'oth',packing:'oth',labor:'oth',electric:'oth',salary:'salL',admin:'admin',maint:'maint',cons:'maint',support:'support',asset:'asset',benefits:'othI',insurance:'othI',tax:'othI',lease:'othI',interest:'int'})[b]||null};
+ return ({hh:'raw',tran:'oth',bio:'oth',packing:'oth',labor:'oth',electric:'oth',salary:'salL',admin:'admin',maint:'maint',cons:'maint',support:'support',asset:'asset',benefits:'othI',insurance:'othI',tax:'othI',lease:'othI',hq:'othI',interest:'int'})[b]||null};
 P.costs=(rows,fac)=>{const h=rows.findIndex(r=>r&&r.some(c=>nz(c)==='ເນື້ອໃນ'));if(h<0)return null;const H=rows[h];const mc=[];H.forEach((v,j)=>{if(typeof v==='number'&&v>=1&&v<=12)mc.push([j,v])});
- const out=[];rows.slice(h+1).forEach(r=>{const code=r&&r[0]!=null?String(r[0]).trim():'';if(!/^[A-Za-z]+(-[A-Za-z]+)?$/.test(code))return;const cat=CAT(code);if(!cat)return;
+ const out=[];rows.slice(h+1).forEach(r=>{let code=r&&r[0]!=null?String(r[0]).trim():'',cat;
+  // uncoded 'ມູນຄ່າຂາຍກາກມັນ' row = actual pulp sales value
+  if(!code&&r&&/ມູນຄ່າຂາຍກາກມັນ/.test(nz(r[1])))code='Pulp',cat='rpulp';else{if(!/^[A-Za-z]+(-[A-Za-z]+)?$/.test(code))return;cat=CAT(code);if(!cat)return}
   mc.forEach(([j,mo])=>{const y=mo>=S0.getMonth()+1?S0.getFullYear():S0.getFullYear()+1;const v=num(r[j]);if(!v)return;
    out.push({season:SEASON,factory:fac,month:`${y}-${p2(mo)}-01`,code:code.replace(/-(SNK|MN)$/i,''),category:cat,amount:v})})});return out};
 // Banking_Daily: every row of every bank account (opening rows have no date), one record per currency column used
